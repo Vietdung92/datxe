@@ -3,7 +3,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Huy Long Taxi">
 <meta name="description" content="Huy Long Taxi: đặt xe Ea Kar ⇄ Buôn Ma Thuột. Hotline 0915 79 4747.">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px;font-family:system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script>window.GX_VER='1797775504';window.GX_LABEL='21:05 20/12';window.GX_DB='https://datxe-demo-default-rtdb.asia-southeast1.firebasedatabase.app';window.GX_KEY='';</script>
+<script>window.GX_VER='1797775917';window.GX_LABEL='21:11 20/12';window.GX_DB='https://datxe-demo-default-rtdb.asia-southeast1.firebasedatabase.app';window.GX_KEY='AIzaSyBqGa0422nUaOGb4J_bsDXxQA7Oz4n-6e0';</script>
 </head><body>
 <title>Huy Long Taxi Demo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -1133,6 +1133,7 @@ const NETA={
        if(!a||a.pin==null||String(a.pin)!==p){toast('Sai tên đăng nhập hoặc mã PIN.');render();return}
        if(a.role!=='quan-tri'){toast('Hệ thống vừa nâng cấp bảo mật. Nhờ quản trị viên đăng nhập trước một lần rồi bạn thử lại.');render();return}
        saveSess(sessFrom(u,await fbSignUp(u,p)))}
+     {const a=await api('accounts/'+u).catch(()=>null);if(a&&a.role==='quan-tri'&&SESS)await api('members/'+SESS.uid,'PUT',JSON.stringify('quan-tri')).catch(()=>{})}
      await afterLogin(u)}
    catch(e){toast(/TOO_MANY/.test(e.message)?'Nhập sai nhiều lần, đợi vài phút rồi thử lại.':'Không đăng nhập được: '+e.message);render()}},
  pwEye(el,v){const p=$('#'+(v||'lg-p'));const show=p.type==='password';p.type=show?'text':'password';el.innerHTML=EYE[show?1:0];p.focus()},
