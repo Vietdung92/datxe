@@ -3,7 +3,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Huy Long Taxi">
 <meta name="description" content="Huy Long Taxi: đặt xe Ea Kar ⇄ Buôn Ma Thuột. Hotline 0915 79 4747.">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px;font-family:system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script>window.GX_VER='1797772511';window.GX_LABEL='20:15 20/12';window.GX_DB='https://datxe-demo-default-rtdb.asia-southeast1.firebasedatabase.app'</script>
+<script>window.GX_VER='1797772811';window.GX_LABEL='20:20 20/12';window.GX_DB='https://datxe-demo-default-rtdb.asia-southeast1.firebasedatabase.app'</script>
 </head><body>
 <title>Huy Long Taxi Demo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -492,7 +492,7 @@ body::before{background:var(--nav)}
 .vchips button{border:1px dashed var(--line);background:var(--surface2);border-radius:10px;padding:8px 10px;text-align:left;font:inherit;font-size:12.5px;color:var(--fg);cursor:pointer}
 @media (max-width:700px){.dwrap .disp{order:1;margin-bottom:16px}.dwrap .map-card{order:2}.dwrap .kpis{order:3}.tabs2 button{padding:12px 10px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.logo-mark.brand-img{padding:0;overflow:hidden;background:#6e181e}.logo-mark.brand-img img{width:100%;height:100%;display:block;object-fit:cover}</style>
+.msg-out{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}.msg-out pre{white-space:pre-wrap;font:inherit;font-size:13px;margin:0;background:#e8f3ff;border-radius:10px;padding:10px}.kind-seg{margin-bottom:10px}.hr{height:1px;background:var(--line);margin:4px 0}.photo-box{border:2px dashed var(--line);border-radius:12px;padding:28px;text-align:center;font-size:34px}.live-row .t{margin-bottom:4px}.logo-mark.brand-img{padding:0;overflow:hidden;background:#6e181e}.logo-mark.brand-img img{width:100%;height:100%;display:block;object-fit:cover}</style>
 
 <header class="top">
   <div class="top-in">
@@ -514,7 +514,7 @@ const PLACES=[
  {n:'Hòa Đông',t:.30},{n:'Chợ Phước An',t:.45},{n:'Ea Kly',t:.57},{n:'Ea Đar',t:.74},{n:'Chợ Ea Kar',t:.89},{n:'Bến xe Ea Kar',t:.93},{n:'Ea Knốp',t:.985}];
 const PT=n=>(PLACES.find(p=>p.n===n)||PLACES[0]).t;
 const DIRS={'EK-BMT':'Ea Kar → BMT','BMT-EK':'BMT → Ea Kar'};
-const PRICE={full:130000,mid:100000,short:70000,airport:30000,luggage:30000,charter:900000,charter16:2200000};
+const PRICE={full:130000,mid:100000,short:70000,airport:30000,luggage:30000,parcel:50000,charter:900000,charter16:2200000};
 const S={
  tenant:{name:'Nhà xe Huy Long',route:'Ea Kar ⇄ Buôn Ma Thuột',hotline:'0915 79 4747',zalo:'0915 79 4747',addr:'Bến xe Ea Kar, TT. Ea Kar, Đắk Lắk',mst:'6001234567'},
  drivers:[
@@ -539,7 +539,8 @@ const S={
   {id:'DH1049',name:'Trần Văn Khoa',phone:'0978 221 506',seats:2,dir:'EK-BMT',time:'10:00',pickup:'Ea Đar',drop:'Sân bay Buôn Ma Thuột',source:'Zalo nhắn',status:'Chờ gán',car:null,note:'Bay chuyến 11:45',pay:'Tiền mặt'},
   {id:'DH1050',name:'Hồ Thị Hạnh',phone:'0935 640 117',seats:1,dir:'BMT-EK',time:'09:45',pickup:'BV Đa khoa tỉnh Đắk Lắk',drop:'Chợ Ea Kar',source:'Hotline',status:'Chờ gán',car:null,note:'Người lớn tuổi, cần hỗ trợ lên xe',pay:'Tiền mặt'},
   {id:'DH1051',name:'H’Linh Mlô',phone:'0386 452 990',seats:1,dir:'EK-BMT',time:'10:30',pickup:'Ea Kly',drop:'ĐH Tây Nguyên',source:'Zalo gọi',status:'Chờ gán',car:null,note:'',pay:'Tiền mặt'},
-  {id:'DH1052',name:'Phan Văn Sáu',phone:'0912 778 034',seats:3,dir:'BMT-EK',time:'10:15',pickup:'Ngã Sáu BMT',drop:'Ea Knốp',source:'Hotline',status:'Chờ gán',car:null,note:'Gửi kèm 2 bao cà phê',pay:'Tiền mặt',luggage:true}],
+  {id:'DH1052',name:'Phan Văn Sáu',phone:'0912 778 034',seats:3,dir:'BMT-EK',time:'10:15',pickup:'Ngã Sáu BMT',drop:'Ea Knốp',source:'Hotline',status:'Chờ gán',car:null,note:'Gửi kèm 2 bao cà phê',pay:'Tiền mặt',luggage:true},
+  {id:'DH1053',kind:'hang',name:'Phan Thị Nga',phone:'0905 441 276',recv:'Lê Văn Tài',recvPhone:'0934 118 920',item:'1 thùng sầu riêng 15 kg',fee:50000,cod:0,seats:0,dir:'EK-BMT',time:'10:30',pickup:'Chợ Ea Kar',drop:'Ngã Sáu BMT',source:'Hotline',status:'Chờ gán',car:null,note:'',pay:'Người gửi trả'}],
  reviews:[
   {who:'Lê Thị Mai',car:'c1',stars:5,txt:'Anh Hùng chạy êm, gọi trước 15 phút rất tiện.',when:'Hôm qua 17:20',done:true},
   {who:'Nguyễn Hoài Nam',car:'c5',stars:2,txt:'Tài xế đón trễ gần 30 phút, gọi không bắt máy.',when:'Hôm qua 14:05',done:false},
@@ -550,7 +551,7 @@ const S={
  regulars:{
   '0905 312 448':{name:'Nguyễn Thị Lan',trips:14,last:'06/11',pickup:'Chợ Phước An',drop:'BV Đa khoa tỉnh Đắk Lắk',note:'Hay mang nông sản (sầu riêng, bơ). Thích ngồi ghế trước.',rating:'Khách tốt · luôn đúng giờ'},
   '0978 221 506':{name:'Trần Văn Khoa',trips:6,last:'02/11',pickup:'Ea Đar',drop:'Sân bay Buôn Ma Thuột',note:'Đi công tác, hay đặt sát giờ.',rating:'Khách tốt'}},
- seq:1053,
+ seq:1054,
  sel:'DH1049',
  dTab:'back',
  form:{},
@@ -588,6 +589,7 @@ const drv=id=>S.drivers.find(d=>d.id===id);
 const order=id=>S.orders.find(o=>o.id===id);
 const short=p=>p.replace('BV Đa khoa tỉnh Đắk Lắk','BV Đa khoa tỉnh').replace('Sân bay Buôn Ma Thuột','Sân bay BMT');
 function priceOf(o){
+  if(o.kind==='hang') return +o.fee||PRICE.parcel;
   if(o.charter) return o.seatsCap>6?PRICE.charter16:PRICE.charter;
   const d=Math.abs(PT(o.pickup)-PT(o.drop));
   let p=d>=.55?PRICE.full:d>=.3?PRICE.mid:PRICE.short;
@@ -922,7 +924,7 @@ function after(){initMaps();document.querySelectorAll('canvas[data-qr]').forEach
   document.querySelectorAll('[data-count]').forEach(el=>{const end=+el.dataset.count;const f=FMT[el.dataset.fmt||'int'];const t0=performance.now();
     const step=now=>{const k=Math.min(1,(now-t0)/750);const e=1-Math.pow(1-k,3);el.textContent=f(end*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
 /* ================== TỔNG ĐÀI ================== */
-function blankForm(src){return {name:'',phone:'',dir:'EK-BMT',time:'',seats:1,pickup:'Chợ Ea Kar',drop:'Ngã Sáu BMT',note:'',luggage:false,source:src||'Hotline'}}
+function blankForm(src){return {kind:'khach',recv:'',recvPhone:'',item:'',fee:'',cod:'',name:'',phone:'',dir:'EK-BMT',time:'',seats:1,pickup:'Chợ Ea Kar',drop:'Ngã Sáu BMT',note:'',luggage:false,source:src||'Hotline'}}
 
 /* ===== Cần gọi lại: gom cuộc gọi nhỡ cùng số (mô phỏng nhật ký cuộc gọi Android) ===== */
 const MISSED_POOL=[['0978 221 506'],['0369 845 120'],['0912 784 033'],['0356 902 418'],['0935 640 117'],['0868 117 295'],['0398 450 662']];
@@ -1028,11 +1030,13 @@ function vDispatch(){
     <div class="card">
      <div class="card-h"><h3>Đơn chờ gán xe (${pend.length})</h3><div class="map-legend"><span><i class="dot" style="background:var(--bad)"></i>Đón</span><span><i class="dot" style="background:var(--fg);border-radius:2px"></i>Trả</span></div></div>
      <div>${pend.length?pend.map(o=>`<div class="order ${S.sel===o.id?'sel':''}" data-a="selOrder" data-v="${o.id}">
-       <div class="t"><span class="row" style="gap:8px">${srcIcon(o.source)}${esc(o.name)}</span><span class="mono">${o.time}</span></div>
+       <div class="t"><span class="row" style="gap:8px">${o.kind==='hang'?'<span class="si" style="background:var(--warn)">📦</span>':srcIcon(o.source)}${esc(o.name)}</span><span class="mono">${o.time}</span></div>
+       ${o.kind==='hang'?`<div class="small"><b>Gửi hàng:</b> ${esc(o.item)} → ${esc(o.recv)} ${o.recvPhone}</div>`:''}
        ${miniRoute(o)}
        <div class="row between small"><span class="muted">${esc(short(o.pickup))} → ${esc(short(o.drop))}</span>${seatsGlyph(o.seats,'new')}</div>
        ${o.note?`<div class="small" style="color:var(--warn)">${esc(o.note)}</div>`:''}</div>`).join(''):'<div class="empty">Không còn đơn chờ. Tất cả đã có xe.</div>'}</div>
     </div>
+    ${liveCard()}
    </div>
    <div class="stack">
     <div class="card">${suggestPanel()}</div>
@@ -1042,6 +1046,7 @@ function vDispatch(){
        for(let i=0;i<c.base&&n<c.seats;i++,n++) seats+=`<span class="seat f" title="Khách đặt trước">KH</span>`;
        os.forEach(o=>{for(let i=0;i<o.seats&&n<c.seats;i++,n++) seats+=`<span class="seat ${o.status==='Đã gán'?'n':'f'} ${S.fresh===o.id?'pop':''}" title="${esc(o.name)}">${esc(o.name.split(' ').pop().slice(0,3))}</span>`});
        for(;n<c.seats;n++) seats+=`<span class="seat"></span>`;
+       const pc=S.orders.filter(o=>o.car===c.id&&o.kind==='hang'&&(o.status==='Đã gán'||o.status==='Đã đón')).length;if(pc)seats+=`<span class="pill warn" title="Đơn gửi hàng">📦 ${pc}</span>`;
        return `<tr><td><span class="plate">${c.plate}</span><div class="small muted">${esc(drv(c.driver).name)}</div></td><td>${carTrack(c)}<div class="small muted">${c.status==='Nghỉ'?'Nghỉ hôm nay':c.status==='Đang chạy'?DIRS[c.dir]:'Chờ bến · xuất '+c.depart}</div></td><td><div class="seats">${seats}</div></td></tr>`}).join('')}
      </tbody></table></div></div>
    </div>
@@ -1050,7 +1055,25 @@ function vDispatch(){
 function formHTML(){
   const f=S.form;const ai=k=>S.aiFilled[k]?' ai':'';
   const opts=(v)=>PLACES.map(p=>`<option ${p.n===v?'selected':''}>${esc(p.n)}</option>`).join('');
-  return `<div class="fgrid">
+  const H=f.kind==='hang';
+  const kindSeg=`<div class="seg kind-seg"><button class="${H?'':'on'}" data-a="fKind" data-v="khach">Chở khách</button><button class="${H?'on':''}" data-a="fKind" data-v="hang">📦 Gửi hàng</button></div>`;
+  if(H) return kindSeg+`<div class="fgrid">
+   <label class="f">Người gửi<input id="f-name" class="inp${ai('name')}" data-f="name" value="${esc(f.name)}" placeholder="VD: Chị Nga"></label>
+   <label class="f">SĐT người gửi<input id="f-phone" class="inp mono${ai('phone')}" data-f="phone" value="${esc(f.phone)}" placeholder="09xx xxx xxx"></label>
+   <label class="f">Người nhận<input class="inp" data-f="recv" value="${esc(f.recv)}" placeholder="VD: Anh Tài"></label>
+   <label class="f">SĐT người nhận<input class="inp mono" data-f="recvPhone" value="${esc(f.recvPhone)}" placeholder="09xx xxx xxx"></label>
+   <label class="f full">Hàng gì<input class="inp" data-f="item" value="${esc(f.item)}" placeholder="VD: 2 bao cà phê 50 kg, 1 thùng trái cây"></label>
+   <label class="f">Chiều đi<select id="f-dir" class="inp${ai('dir')}" data-f="dir">${Object.entries(DIRS).map(([k,v])=>`<option value="${k}" ${f.dir===k?'selected':''}>${v}</option>`).join('')}</select></label>
+   <label class="f">Giờ nhận hàng<input id="f-time" class="inp mono${ai('time')}" data-f="time" value="${esc(f.time)}" placeholder="09:30"></label>
+   <label class="f">Nhận hàng ở<select id="f-pickup" class="inp${ai('pickup')}" data-f="pickup">${opts(f.pickup)}</select></label>
+   <label class="f">Giao tới<select id="f-drop" class="inp${ai('drop')}" data-f="drop">${opts(f.drop)}</select></label>
+   <label class="f">Cước (đ)<input type="number" class="inp mono" data-f="fee" value="${esc(f.fee)}" placeholder="${PRICE.parcel}"></label>
+   <label class="f">Thu hộ (đ, nếu có)<input type="number" class="inp mono" data-f="cod" value="${esc(f.cod)}" placeholder="0"></label>
+   <label class="f full">Ghi chú<input id="f-note" class="inp${ai('note')}" data-f="note" value="${esc(f.note)}" placeholder="Hàng dễ vỡ, ai trả cước..."></label>
+  </div>
+  <div class="row between"><div><div class="small muted">Cước gửi hàng</div><div style="font-size:20px;font-weight:800" id="f-price" class="num">${money(priceOf(f))}</div></div>
+  <button class="btn primary" data-a="createOrder">Xác nhận tạo đơn hàng</button></div>`;
+  return kindSeg+`<div class="fgrid">
    <label class="f">Tên khách<input id="f-name" class="inp${ai('name')}" data-f="name" value="${esc(f.name)}" placeholder="VD: Chị Lan"></label>
    <label class="f">Số điện thoại<input id="f-phone" class="inp mono${ai('phone')}" data-f="phone" value="${esc(f.phone)}" placeholder="09xx xxx xxx"></label>
    <label class="f">Chiều đi<select id="f-dir" class="inp${ai('dir')}" data-f="dir">${Object.entries(DIRS).map(([k,v])=>`<option value="${k}" ${f.dir===k?'selected':''}>${v}</option>`).join('')}</select></label>
@@ -1060,7 +1083,7 @@ function formHTML(){
    <label class="f">Số ghế<input id="f-seats" type="number" min="1" max="15" class="inp${ai('seats')}" data-f="seats" value="${f.seats}"></label>
    <label class="f">Nguồn đơn<select id="f-source" class="inp${ai('source')}" data-f="source">${['Hotline','Zalo gọi','Zalo nhắn'].map(s=>`<option ${f.source===s?'selected':''}>${s}</option>`).join('')}</select></label>
    <label class="f full">Ghi chú<input id="f-note" class="inp${ai('note')}" data-f="note" value="${esc(f.note)}" placeholder="Hành lý, gửi hàng, số chuyến bay..."></label>
-   <label class="row small full" style="font-weight:600"><input id="f-luggage" type="checkbox" data-f="luggage" ${f.luggage?'checked':''}> Hành lý cồng kềnh / gửi hàng (+${money(PRICE.luggage)})</label>
+   <label class="row small full" style="font-weight:600"><input id="f-luggage" type="checkbox" data-f="luggage" ${f.luggage?'checked':''}> Hành lý cồng kềnh (+${money(PRICE.luggage)})</label>
   </div>
   <div class="row between"><div><div class="small muted">Giá tự tính theo bảng giá</div><div style="font-size:20px;font-weight:800" id="f-price" class="num">${money(priceOf(f))}</div></div>
   <button class="btn primary" data-a="createOrder">Xác nhận tạo đơn</button></div>`;
@@ -1151,8 +1174,10 @@ function parseZalo(txt){
   return {f,got};
 }
 function createOrder(){
-  const f=S.form;if(!f.phone||!f.time){toast('Cần có số điện thoại và giờ đón trước khi tạo đơn.');return}
-  const id='DH'+(S.seq++);S.orders.push({id,name:f.name||'Khách lẻ',phone:f.phone,seats:+f.seats||1,dir:f.dir,time:f.time,pickup:f.pickup,drop:f.drop,source:f.source,status:'Chờ gán',car:null,note:f.note,pay:'Tiền mặt',luggage:f.luggage});
+  const f=S.form;const H=f.kind==='hang';if(!f.phone||!f.time){toast(H?'Cần có SĐT người gửi và giờ nhận hàng.':'Cần có số điện thoại và giờ đón trước khi tạo đơn.');return}
+  if(H&&(!f.recvPhone||!f.item)){toast('Đơn gửi hàng cần SĐT người nhận và mô tả hàng.');return}
+  const id='DH'+(S.seq++);S.orders.push(H?{id,kind:'hang',name:f.name||'Khách lẻ',phone:f.phone,recv:f.recv||'Người nhận',recvPhone:f.recvPhone,item:f.item,fee:+f.fee||PRICE.parcel,cod:+f.cod||0,seats:0,dir:f.dir,time:f.time,pickup:f.pickup,drop:f.drop,source:f.source||'Hotline',status:'Chờ gán',car:null,note:f.note,pay:'Người gửi trả'}
+   :{id,name:f.name||'Khách lẻ',phone:f.phone,seats:+f.seats||1,dir:f.dir,time:f.time,pickup:f.pickup,drop:f.drop,source:f.source,status:'Chờ gán',car:null,note:f.note,pay:'Tiền mặt',luggage:f.luggage});
   cbDone(f.phone);S.vText='';
   S.sel=id;S.form=blankForm();S.aiFilled={};S.call={state:'idle',lines:[],step:0};clearInterval(callTimer);
   render();toast(`Đã tạo đơn ${id}. Chọn xe ở mục Gợi ý xe phù hợp.`);
@@ -1160,9 +1185,42 @@ function createOrder(){
 function assign(cid){
   const o=order(S.sel);const c=car(cid);o.status='Đã gán';o.car=cid;S.flash=cid;S.fresh=o.id;
   const next=S.orders.find(x=>x.status==='Chờ gán');S.sel=next?next.id:null;render();
-  toast(`Đã gán ${o.id} cho xe ${c.plate}. Tài xế ${drv(c.driver).name} nhận thông báo trên app, khách nhận tin xác nhận.`);
+  o.notified='gan';notifyModal(o,'gan');
   setTimeout(()=>{S.flash=null;S.fresh=null;refreshMaps();document.querySelectorAll('.seat.pop').forEach(e=>e.classList.remove('pop'))},4000);
 }
+const APP='Huy Long Taxi';
+const LIVE=['Chờ gán','Đã gán'];
+function notifyMsgs(o,kind){const T=S.tenant;const c=car(o.car);const d=c?drv(c.driver):null;const H=o.kind==='hang';const out=[];
+  const carLine=c?`Xe ${c.plate} (${c.model}), tài xế ${d.name} ${d.phone}`:'';
+  if(kind==='huy'){out.push({to:(H?'Người gửi ':'Khách ')+o.name+' · '+o.phone,txt:`${APP} xác nhận đã HỦY đơn ${o.id} (${o.time}, ${o.pickup}).\nLý do: ${o.cancelWhy}.\nCần đặt lại, gọi ${T.hotline}.`});
+    if(c)out.push({to:'Tài xế '+d.name+' (app tài xế)',txt:`Đơn ${o.id} của ${o.name} lúc ${o.time} đã hủy. Không cần ghé ${o.pickup}.`});return out}
+  const pre=kind==='doi'?`${APP} CẬP NHẬT đơn ${o.id}:`:`${APP} xác nhận đơn ${o.id}:`;
+  if(H){out.push({to:'Người gửi '+o.name+' · '+o.phone,txt:`${pre}\nGửi hàng: ${o.item}\n${carLine}\nNhận hàng ${o.time} tại ${o.pickup}, giao tới ${o.drop}.\nCước ${money(priceOf(o))}${o.cod?' · thu hộ '+money(o.cod):''}.\nHotline ${T.hotline}`});
+    out.push({to:'Người nhận '+o.recv+' · '+o.recvPhone,txt:`${APP}: anh/chị có hàng gửi từ ${o.name} (${o.phone}): ${o.item}.\n${carLine}\nGiao tới ${o.drop}, tài xế sẽ gọi trước khi đến.${o.cod?'\nThu hộ: '+money(o.cod)+'.':''}\nHotline ${T.hotline}`})}
+  else out.push({to:'Khách '+o.name+' · '+o.phone,txt:`${pre}\n${carLine}\nĐón ${o.time} tại ${o.pickup} → ${o.drop}\n${o.seats} ghế · ${money(priceOf(o))} · ${o.pay}\nTài xế sẽ gọi trước khi đến khoảng 10 phút. Hotline ${T.hotline}`});
+  if(kind==='doi'&&c)out.push({to:'Tài xế '+d.name+' (app tài xế)',txt:`Đơn ${o.id} của ${o.name}: đón ${o.time} tại ${o.pickup}.`});
+  return out}
+function notifyModal(o,kind){const ms=notifyMsgs(o,kind);S.lastMsgs=ms;
+  const t={gan:'Đã gán xe · tin gửi đi',doi:'Đã đổi đơn · tin gửi đi',huy:'Đã hủy đơn · tin gửi đi'}[kind];
+  modal(`<div class="card-h"><h3>${t}</h3><button class="btn sm" data-a="closeModal">Đóng</button></div><div class="card-b stack">
+   ${ms.map((m,i)=>`<div class="msg-out"><div class="small muted">${ICON.zalo} Gửi ${esc(m.to)}</div><pre>${esc(m.txt)}</pre><button class="btn sm" data-a="msgCopy" data-v="${i}">Sao chép gửi Zalo</button></div>`).join('')}
+   <div class="small muted">Bản thật: tin tự gửi qua Zalo OA hoặc SMS ngay khi bấm, tổng đài không cần làm gì thêm. Bản demo hiện nội dung để xem trước.</div></div>`)}
+function editModal(id){const o=order(id);const H=o.kind==='hang';
+  const cars=S.cars.filter(c=>c.status!=='Nghỉ'&&(c.id===o.car||free(c)>=o.seats));
+  modal(`<div class="card-h"><h3>${H?'📦 ':''}Đơn ${o.id} · ${esc(o.name)}</h3><button class="btn sm" data-a="closeModal">Đóng</button></div><div class="card-b stack">
+   <div class="small muted">${H?esc(o.item)+' · giao '+esc(o.recv):o.seats+' ghế'} · ${esc(short(o.pickup))} → ${esc(short(o.drop))} · ${o.status}</div>
+   <div class="fgrid"><label class="f">${H?'Giờ nhận hàng':'Giờ đón'}<input id="e-time" class="inp mono" value="${esc(o.time)}"></label>
+    <label class="f">Xe<select id="e-car" class="inp"><option value="">Chưa gán xe</option>${cars.map(c=>`<option value="${c.id}" ${c.id===o.car?'selected':''}>${c.plate} · ${esc(drv(c.driver).name)} · trống ${free(c)+(c.id===o.car?o.seats:0)}</option>`).join('')}</select></label>
+    <label class="f full">Điểm đón<select id="e-pickup" class="inp">${PLACES.map(p=>`<option ${p.n===o.pickup?'selected':''}>${esc(p.n)}</option>`).join('')}</select></label></div>
+   <button class="btn primary" data-a="saveEdit" data-v="${o.id}">Lưu thay đổi và báo khách</button>
+   <div class="hr"></div>
+   <label class="f">Lý do hủy<select id="e-why" class="inp">${['Khách báo hủy','Khách không nghe máy','Khách đổi sang ngày khác','Nhà xe hết chỗ','Đặt trùng đơn'].map(x=>`<option>${x}</option>`).join('')}</select></label>
+   <button class="btn danger" data-a="cancelOrder" data-v="${o.id}">Hủy đơn</button></div>`)}
+function liveCard(){const live=S.orders.filter(o=>LIVE.includes(o.status)).sort((a,b)=>a.time.localeCompare(b.time));const dead=S.orders.filter(o=>o.status==='Đã hủy').slice(-3).reverse();
+  return `<div class="card"><div class="card-h"><h3>Đổi giờ, chuyển xe, hủy đơn</h3><span class="small muted">${live.length} đơn chưa đón</span></div><div>
+   ${live.map(o=>{const c=car(o.car);return `<div class="order live-row"><div class="t"><span class="row" style="gap:8px">${o.kind==='hang'?'<span class="si" style="background:var(--warn)">📦</span>':srcIcon(o.source)}${esc(o.name)}</span><span class="mono">${o.time}</span></div>
+    <div class="row between small"><span>${c?`<span class="plate">${c.plate}</span>`:'<span class="pill warn">Chờ gán</span>'} ${o.notified?'<span class="pill ok">Đã báo khách</span>':''}</span><button class="btn sm" data-a="editOrder" data-v="${o.id}">Đổi / Hủy</button></div></div>`}).join('')||'<div class="empty">Không có đơn nào chưa đón.</div>'}
+   ${dead.map(o=>`<div class="order" style="opacity:.6"><div class="t"><span>${esc(o.name)} · <s>${o.time}</s></span><span class="pill bad">Đã hủy</span></div><div class="small muted">${esc(o.cancelWhy||'')}</div></div>`).join('')}</div></div>`}
 /* ================== CHỦ HÃNG ================== */
 let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 function series(period){seed=period==='day'?3:period==='week'?7:31;
@@ -1308,11 +1366,13 @@ function drvTrip(){
   let first=true;
   const node=s=>{const o=s.o;const active=s.k==='pick'||o.status==='Đã đón';const isNext=active&&first;if(isNext)first=false;const place=s.k==='pick'?o.pickup:o.drop;const eta=Math.max(1,Math.round(Math.abs(c.pos-s.t)*75));
     return `<div class="tn ${s.k} ${isNext?'next':''} ${active?'':'dim'}"><span class="tn-dot">${s.k==='pick'?'↑':'↓'}</span><div class="tn-b">
-     <div class="row between"><b>${s.k==='pick'?'Đón':'Trả'} · ${esc(short(place))}</b><span class="small mono muted">~${eta} phút</span></div>
-     <div class="row small" style="gap:6px">${esc(o.name)} ${seatsGlyph(o.seats,s.k==='pick'?'new':'on')}<span class="muted">· ${money(priceOf(o))} · ${o.pay}</span></div>
+     <div class="row between"><b>${o.kind==='hang'?(s.k==='pick'?'📦 Nhận hàng':'📦 Giao hàng'):(s.k==='pick'?'Đón':'Trả')} · ${esc(short(place))}</b><span class="small mono muted">~${eta} phút</span></div>
+     ${o.kind==='hang'?`<div class="small">${esc(o.item)} · ${s.k==='pick'?'người gửi '+esc(o.name):'người nhận '+esc(o.recv)+' '+o.recvPhone}${o.cod&&s.k!=='pick'?` · <b>thu hộ ${money(o.cod)}</b>`:''}</div>`
+     :`<div class="row small" style="gap:6px">${esc(o.name)} ${seatsGlyph(o.seats,s.k==='pick'?'new':'on')}<span class="muted">· ${money(priceOf(o))} · ${o.pay}</span></div>`}
      ${o.note&&s.k==='pick'?`<div class="small" style="color:var(--warn)">${esc(o.note)}</div>`:''}
      ${!active?'<div class="small muted">Trả sau khi đón</div>':`<div class="acts"><button class="btn sm" data-a="callPax" data-v="${o.id}">${ICON.phone} Gọi</button><a class="btn sm" href="${gmaps(place)}" target="_blank" rel="noopener">${ICON.nav} Chỉ đường</a>
-      ${s.k==='pick'?`<button class="btn sm primary" data-a="paxSt" data-v="${o.id}|Đã đón">Đã đón</button><button class="btn sm danger" data-a="paxSt" data-v="${o.id}|Vắng">Vắng</button><button class="btn sm" data-a="savePin" data-v="${o.id}" title="Lưu điểm đón">${ICON.pin}</button>`:`<button class="btn sm primary" data-a="paxSt" data-v="${o.id}|Đã trả">Đã trả khách</button>`}</div>`}</div></div>`};
+      ${o.kind==='hang'?(s.k==='pick'?`<button class="btn sm primary" data-a="paxSt" data-v="${o.id}|Đã đón">Đã nhận hàng</button>`:`<button class="btn sm primary" data-a="parcelDone" data-v="${o.id}">Đã giao, chụp ảnh</button>`)
+      :s.k==='pick'?`<button class="btn sm primary" data-a="paxSt" data-v="${o.id}|Đã đón">Đã đón</button><button class="btn sm danger" data-a="paxSt" data-v="${o.id}|Vắng">Vắng</button><button class="btn sm" data-a="savePin" data-v="${o.id}" title="Lưu điểm đón">${ICON.pin}</button>`:`<button class="btn sm primary" data-a="paxSt" data-v="${o.id}|Đã trả">Đã trả khách</button>`}</div>`}</div></div>`};
   const opts=PLACES.map(p=>`<option>${esc(p.n)}</option>`).join('');
   return `<div style="padding:14px" class="stack">
    <div class="card card-b stack" style="padding:12px;gap:10px"><div class="row between"><b>${DIRS[c.dir]}</b><span class="pill ok">Đang chạy</span></div>
@@ -1351,7 +1411,7 @@ const TIMES=[['06:00',0],['07:30',2],['09:00',3],['10:30',4],['13:00',5],['14:30
 function custOrderObj(){const C=S.cust;return {pickup:C.pickup,drop:C.drop,seats:C.charter?6:C.pick.length,luggage:C.luggage,charter:C.charter,seatsCap:6}}
 let custCarPos=null;
 function custTrack0(o){const C=S.cust;const c=car(o.car);if(!c)return;custCarPos=c.status==='Đang chạy'?c.pos:(C.dir==='EK-BMT'?Math.min(.99,PT(C.pickup)+.12):Math.max(0,PT(C.pickup)-.12));C.eta=Math.max(3,Math.round(Math.abs(custCarPos-PT(C.pickup))*75));C.step='track';if(role==='khach-hang')render()}
-function vCustomer(){const C=S.cust;if(C.orderId&&!order(C.orderId)&&C.step!=='thanks'){C.step='book';C.orderId=null}let inner=`<div class="brandbar"><div class="row between"><div><b style="font-size:16px">${esc(S.tenant.name)}</b><div class="small" style="opacity:.9">Xe ghép ${esc(S.tenant.route)}</div></div><span class="small" style="opacity:.9">${esc(ONLINE&&ME?ME.name:'Chị Lan')}</span></div></div>`;
+function vCustomer(){const C=S.cust;if(C.orderId&&(!order(C.orderId)||order(C.orderId).status==='Đã hủy')&&C.step!=='thanks'){C.step='book';C.orderId=null}let inner=`<div class="brandbar"><div class="row between"><div><b style="font-size:16px">${esc(S.tenant.name)}</b><div class="small" style="opacity:.9">Xe ghép ${esc(S.tenant.route)}</div></div><span class="small" style="opacity:.9">${esc(ONLINE&&ME?ME.name:'Chị Lan')}</span></div></div>`;
   if(C.step==='book') inner+=custBook(); else if(C.step==='finding') inner+=`<div class="empty" style="padding:60px 20px"><div class="live" style="color:var(--brand);justify-content:center">Đang tìm xe phù hợp...</div><p>Tổng đài đã nhận đơn của chị. Thường mất dưới 1 phút.</p></div>`;
   else if(C.step==='track') inner+=custTrack(); else if(C.step==='rate') inner+=custRate(); else inner+=`<div style="padding:30px 18px;text-align:center" class="stack"><div style="font-size:40px;color:var(--mark)">★</div><h3>Cảm ơn chị đã đánh giá!</h3><p class="muted">${C.stars<=2?'Nhà xe đã nhận phản ánh và sẽ gọi lại cho chị trong hôm nay.':'Hẹn gặp lại chị ở chuyến sau.'}</p><button class="btn brand-btn" data-a="custReset">Đặt chuyến mới</button></div>`;
   return phone(inner,'',`<h2>App đặt xe cho khách</h2><div class="card"><div class="card-b"><p>Mang tên và màu của nhà xe. Có thể chạy trong Zalo (Zalo Mini App) hoặc mở bằng link web, khách không cần cài thêm gì.</p><ul>
@@ -1381,6 +1441,7 @@ function custTrack(){const C=S.cust;const o=order(C.orderId);const c=car(o.car);
    <div class="card card-b stack"><div class="row between"><span>Mã đơn</span><b class="mono">${o.id}</b></div><div class="row between"><span>${seatsGlyph(o.seats,'brand')} ${esc(short(o.pickup))} → ${esc(short(o.drop))}</span><b class="num">${money(priceOf(o))}</b></div><div class="row between"><span>Thanh toán</span><b>${o.pay}</b></div>
     ${o.pay==='Chuyển khoản QR'?`<canvas class="qr" width="180" height="180" data-qr="${o.id}"></canvas><div class="small muted" style="text-align:center">Quét để thanh toán · mã minh họa</div>`:''}</div>
    <button class="btn" data-a="toastMsg" data-v="Đã sao chép link hành trình. Người nhà mở link sẽ thấy xe đang ở đâu.">Chia sẻ hành trình cho người nhà</button>
+   ${o.status==='Đã gán'&&!arrived?'<button class="btn danger" data-a="cCancel">Hủy chuyến</button>':''}
    <button class="btn brand-btn" data-a="cFinish">Mô phỏng: kết thúc chuyến</button></div>`}
 function custRate(){const C=S.cust;const good=['Đúng giờ','Xe sạch, mát','Tài xế thân thiện','Lái an toàn'];const bad=['Đến trễ','Lái nhanh, ẩu','Thái độ chưa tốt','Xe không sạch'];const tags=C.stars&&C.stars<=3?bad:good;
   return `<div style="padding:18px" class="stack"><h3 style="text-align:center">Chuyến đi của chị thế nào?</h3><div class="bigstars" style="text-align:center">${[1,2,3,4,5].map(n=>`<button class="${n<=C.stars?'on':''}" data-a="cStar" data-v="${n}" aria-label="${n} sao">★</button>`).join('')}</div>
@@ -1500,6 +1561,21 @@ document.addEventListener('click',e=>{
    quickFill(){const r=[['Nguyễn Thị Lan','0905 312 448','Chợ Phước An','BV Đa khoa tỉnh Đắk Lắk','EK-BMT'],['Trần Văn Khoa','0978 221 506','Ea Đar','Sân bay Buôn Ma Thuột','EK-BMT'],['Hồ Thị Hạnh','0935 640 117','BV Đa khoa tỉnh Đắk Lắk','Chợ Ea Kar','BMT-EK']][+v];
      S.form={...blankForm('Hotline'),name:r[0],phone:r[1],pickup:r[2],drop:r[3],dir:r[4]};S.aiFilled={};render();$('#f-time')?.focus()},
    createOrder(){createOrder()},
+   fKind(){S.form.kind=v;render()},
+   editOrder(){editModal(v)},
+   msgCopy(){copyText(S.lastMsgs[+v].txt,'Đã sao chép tin, dán vào Zalo để gửi.')},
+   saveEdit(){const o=order(v);const t=$('#e-time').value.trim(),cid=$('#e-car').value||null,pk=$('#e-pickup').value;
+     if(t===o.time&&cid===o.car&&pk===o.pickup){toast('Chưa có gì thay đổi.');return}
+     const wasNew=!o.car&&cid;o.time=t||o.time;o.pickup=pk;o.car=cid;o.status=cid?'Đã gán':'Chờ gán';
+     if(!cid){o.notified=null;modal('');render();toast('Đã bỏ gán xe. Đơn quay lại danh sách chờ.');return}
+     o.notified=wasNew?'gan':'doi';render();notifyModal(o,wasNew?'gan':'doi')},
+   cancelOrder(){const o=order(v);o.cancelWhy=$('#e-why').value;o.status='Đã hủy';if(S.sel===o.id)S.sel=null;render();notifyModal(o,'huy');o.car=null},
+   parcelDone(){const o=order(v);modal(`<div class="card-h"><h3>📦 Giao hàng cho ${esc(o.recv)}</h3><button class="btn sm" data-a="closeModal">Đóng</button></div><div class="card-b stack">
+     <div class="photo-box">📷<div class="small">Chụp ảnh hàng tại nơi giao (mô phỏng)</div></div>
+     ${o.cod?`<div class="row between"><span>Thu hộ từ người nhận</span><b class="num">${money(o.cod)}</b></div>`:''}
+     <button class="btn primary" data-a="parcelOk" data-v="${o.id}">Xác nhận đã giao</button></div>`)},
+   parcelOk(){const o=order(v);o.status='Đã trả';o.proof=new Date().toTimeString().slice(0,5);modal('');render();toast(`Đã giao hàng lúc ${o.proof}. Người gửi nhận tin kèm ảnh.`)},
+   cCancel(){const C=S.cust;const o=order(C.orderId);if(o){o.status='Đã hủy';o.cancelWhy='Khách tự hủy trên app';o.car=null}C.step='book';C.orderId=null;render();toast('Đã hủy chuyến. Tổng đài và tài xế nhận thông báo.')},
    assign(){assign(v)},
    oTab(){S.ownerTab=v;if(role!=='chu-hang'){location.hash='chu-hang'}else render()},
    period(){S.period=v;render()},
@@ -1511,7 +1587,7 @@ document.addEventListener('click',e=>{
    drvTab(){S.drv.tab=v;render()},
    drvReady(){S.drv.ready=!S.drv.ready;render();toast(S.drv.ready?'Đã bật sẵn sàng nhận chuyến.':'Đã tạm nghỉ. Tổng đài sẽ không gán khách mới.')},
    callPax(){const o=order(v);toast(`Mô phỏng: đang gọi ${o.name} · ${o.phone}`)},
-   paxSt(){const [id,st]=v.split('|');const o=order(id);o.status=st;render();toast(st==='Đã trả'?`Đã trả khách. Cộng ${money(priceOf(o))} vào doanh thu hôm nay.`:st==='Vắng'?'Đã báo vắng. Tổng đài nhận thông báo để gọi lại khách.':'Đã đón khách.')},
+   paxSt(){const [id,st]=v.split('|');const o=order(id);o.status=st;render();toast(st==='Đã trả'?`Đã trả khách. Cộng ${money(priceOf(o))} vào doanh thu hôm nay.`:st==='Vắng'?'Đã báo vắng. Tổng đài nhận thông báo để gọi lại khách.':o.kind==='hang'?'Đã nhận hàng.':'Đã đón khách.')},
    savePin(){const o=order(v);toast(`Đã lưu vị trí GPS điểm đón của ${o.name}. Lần sau tổng đài và khách thấy đúng chỗ.`)},
    toggleAdd(){S.drv.addOpen=!S.drv.addOpen;render()},
    addPax(){const c=car(MYC());if(free(c)<1){toast('Xe đã hết ghế.');return}const id='DH'+(S.seq++);const pos=PLACES.reduce((b,p)=>Math.abs(p.t-c.pos)<Math.abs(b.t-c.pos)?p:b).n;
