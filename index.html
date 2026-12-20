@@ -1,11 +1,11 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Cache-Control" content="no-cache"><meta name="theme-color" content="#0b1628"><link rel="stylesheet" href="leaflet.css"><script src="leaflet.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GhépXe">
-<meta name="description" content="Bản demo phần mềm quản lý nhà xe ghép: tổng đài, chủ hãng, tài xế, khách hàng.">
+<meta http-equiv="Cache-Control" content="no-cache"><meta name="theme-color" content="#6e181e"><link rel="stylesheet" href="leaflet.css"><script src="leaflet.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Huy Long Taxi">
+<meta name="description" content="Huy Long Taxi: đặt xe Ea Kar ⇄ Buôn Ma Thuột. Hotline 0915 79 4747.">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px;font-family:system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script>window.GX_VER='1794704228';window.GX_LABEL='07:57 15/11';window.GX_DB='https://datxe-demo-default-rtdb.asia-southeast1.firebasedatabase.app'</script>
+<script>window.GX_VER='1797772511';window.GX_LABEL='20:15 20/12';window.GX_DB='https://datxe-demo-default-rtdb.asia-southeast1.firebasedatabase.app'</script>
 </head><body>
-<title>GhépXe Demo</title>
+<title>Huy Long Taxi Demo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
@@ -492,11 +492,11 @@ body::before{background:var(--nav)}
 .vchips button{border:1px dashed var(--line);background:var(--surface2);border-radius:10px;padding:8px 10px;text-align:left;font:inherit;font-size:12.5px;color:var(--fg);cursor:pointer}
 @media (max-width:700px){.dwrap .disp{order:1;margin-bottom:16px}.dwrap .map-card{order:2}.dwrap .kpis{order:3}.tabs2 button{padding:12px 10px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
+.logo-mark.brand-img{padding:0;overflow:hidden;background:#6e181e}.logo-mark.brand-img img{width:100%;height:100%;display:block;object-fit:cover}</style>
 
 <header class="top">
   <div class="top-in">
-    <div class="logo"><div class="logo-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14M6 17l1.5-6h9L18 17"/><circle cx="8" cy="18" r="1.6"/><circle cx="16" cy="18" r="1.6"/><path d="M9 11V7h6v4"/></svg></div><div>GhépXe<small>Phần mềm quản lý nhà xe ghép</small></div></div>
+    <div class="logo"><div class="logo-mark brand-img"><img src="icon-192.png" alt="Huy Long"></div><div>Huy Long Taxi<small>Ea Kar ⇄ Buôn Ma Thuột</small></div></div>
     <nav class="roles" id="roles"></nav>
     <span class="demo-tag">Bản demo · dữ liệu giả lập</span>
     <div class="who" id="who"></div>
@@ -516,7 +516,7 @@ const PT=n=>(PLACES.find(p=>p.n===n)||PLACES[0]).t;
 const DIRS={'EK-BMT':'Ea Kar → BMT','BMT-EK':'BMT → Ea Kar'};
 const PRICE={full:130000,mid:100000,short:70000,airport:30000,luggage:30000,charter:900000,charter16:2200000};
 const S={
- tenant:{name:'Nhà xe Hùng Thịnh',route:'Ea Kar ⇄ Buôn Ma Thuột',hotline:'1900 6868 47',zalo:'0262 3 868 868',addr:'Bến xe Ea Kar, TT. Ea Kar, Đắk Lắk',mst:'6001234567'},
+ tenant:{name:'Nhà xe Huy Long',route:'Ea Kar ⇄ Buôn Ma Thuột',hotline:'0915 79 4747',zalo:'0915 79 4747',addr:'Bến xe Ea Kar, TT. Ea Kar, Đắk Lắk',mst:'6001234567'},
  drivers:[
   {id:'d1',name:'Nguyễn Văn Hùng',phone:'0905 118 247',lic:'B2 · hạn 08/2029',model:'Xe góp · nộp 15% doanh thu',rating:4.9,ontime:97,accept:98,drop:1,rev:48.6,trips:96},
   {id:'d2',name:'Trần Minh Tuấn',phone:'0935 446 120',lic:'B2 · hạn 03/2027',model:'Làm thuê · 7 tr + 8% doanh thu',rating:4.8,ontime:94,accept:95,drop:2,rev:45.1,trips:91},
@@ -561,7 +561,7 @@ const S={
  drv:{ready:true,tab:'trip',addOpen:false,paid:false,qr:false,earlier:1560000},
  cust:{step:'book',dir:'EK-BMT',day:'Hôm nay',time:'10:30',seats:1,charter:false,pickup:'Chợ Ea Kar',drop:'BV Đa khoa tỉnh Đắk Lắk',luggage:false,pay:'Tiền mặt',eta:9,stars:0,tags:[],cmt:'',orderId:null},
  tenants:[
-  {name:'Nhà xe Hùng Thịnh',route:'Ea Kar ⇄ BMT',plan:'Tăng trưởng',cars:6,orders:1284,status:'Đang dùng',until:'14/03/2027'},
+  {name:'Nhà xe Huy Long',route:'Ea Kar ⇄ BMT',plan:'Tăng trưởng',cars:6,orders:1284,status:'Đang dùng',until:'14/03/2027'},
   {name:'Xe ghép Tây Nguyên Xanh',route:'Krông Pắc ⇄ BMT',plan:'Khởi đầu',cars:4,orders:702,status:'Đang dùng',until:'02/01/2027'},
   {name:'Nhà xe Minh Phát',route:'M’Đrắk ⇄ BMT',plan:'Chuyên nghiệp',cars:14,orders:2930,status:'Đang dùng',until:'30/06/2027'},
   {name:'Xe tiện chuyến Krông Năng',route:'Krông Năng ⇄ BMT',plan:'Tăng trưởng',cars:7,orders:1105,status:'Quá hạn',until:'08/11/2026'},
@@ -811,7 +811,7 @@ const DBU=String(window.GX_DB||'').replace(/\/+$/,'');const ONLINE=!!DBU;
 const SHARED=['orders','reviews','debts','tenants','invoices','seq','regulars'];
 const SEED=JSON.parse(JSON.stringify(Object.fromEntries(SHARED.map(k=>[k,S[k]]))));
 const ROLE_NAME={'tong-dai':'Tổng đài','chu-hang':'Chủ hãng','tai-xe':'Tài xế','khach-hang':'Khách hàng','quan-tri':'Quản trị'};
-function seedAccounts(){const a={admin:{pin:'9999',role:'quan-tri',name:'Quản trị'},tongdai:{pin:'1111',role:'tong-dai',name:'Tổng đài viên'},chuhang:{pin:'2222',role:'chu-hang',name:'Chủ hãng Hùng Thịnh'}};
+function seedAccounts(){const a={admin:{pin:'9999',role:'quan-tri',name:'Quản trị'},tongdai:{pin:'1111',role:'tong-dai',name:'Tổng đài viên'},chuhang:{pin:'2222',role:'chu-hang',name:'Chủ hãng Huy Long'}};
   S.drivers.forEach((d,i)=>a['taixe'+(i+1)]={pin:'3333',role:'tai-xe',name:d.name,driver:d.id});
   for(let i=1;i<=5;i++)a['khach'+i]={pin:'4444',role:'khach-hang',name:'Khách '+i,phone:'0900 000 00'+i};return a}
 let ME=null,ACC={},FBALL={},NET={ready:!ONLINE,err:'',live:false};const LAST={};
@@ -822,7 +822,7 @@ const MYPHONE=()=>ME&&ME.role==='khach-hang'?(ME.phone||'—'):'0905 312 448';
 const allowed=()=>!ONLINE?ROLES.map(r=>r[0]):!ME?[]:ME.role==='quan-tri'?ROLES.map(r=>r[0]):[ME.role];
 function arr(x){return Array.isArray(x)?x.filter(v=>v!=null):x&&typeof x==='object'?Object.values(x):[]}
 function normKey(k,v){if(v==null)return SEED[k]&&Array.isArray(SEED[k])?[]:v;
-  if(k==='orders')return arr(v).map(o=>({note:'',car:null,...o}));if(k==='reviews'||k==='tenants'||k==='invoices')return arr(v);return v}
+  if(k==='orders')return arr(v).map(o=>({note:'',car:null,...o}));if(k==='tenants')return arr(v).map(t=>t&&t.name==='Nhà xe Hùng Thịnh'?{...t,name:'Nhà xe Huy Long'}:t);if(k==='reviews'||k==='invoices')return arr(v);return v}
 function api(path,method,body){return fetch(`${DBU}/${path}.json`,{method:method||'GET',headers:body?{'Content-Type':'application/json'}:{},body:body==null?undefined:(typeof body==='string'?body:JSON.stringify(body))}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})}
 function applyRoot(root){root=root||{};const st=root.state||{};
   SHARED.forEach(k=>{if(st[k]!==undefined){S[k]=normKey(k,st[k]);LAST[k]=JSON.stringify(S[k])}});
@@ -859,7 +859,7 @@ function vLogin(){
   if(!NET.ready)return `<div class="login"><div class="card card-b stack" style="align-items:center"><div class="live" style="color:var(--accent)">Đang kết nối máy chủ...</div></div></div>`;
   if(NET.err)return `<div class="login"><div class="card card-b stack"><h3>Không kết nối được máy chủ</h3><p class="muted small">Lỗi: ${esc(NET.err)}. Kiểm tra mạng rồi tải lại trang. Nếu vẫn lỗi, báo người gửi link.</p><button class="btn primary" onclick="location.reload()">Tải lại</button></div></div>`;
   return `<div class="login"><div class="card login-card">
-   <div class="login-top"><div class="logo-mark" style="width:44px;height:44px">${ICON.car}</div><h2>Đăng nhập GhépXe</h2><p>Bản dùng thử · dữ liệu giả lập, dùng chung giữa mọi người</p></div>
+   <div class="login-top"><div class="logo-mark brand-img" style="width:56px;height:56px"><img src="icon-192.png" alt="Huy Long"></div><h2>Đăng nhập Huy Long Taxi</h2><p>Bản dùng thử · dữ liệu giả lập, dùng chung giữa mọi người</p></div>
    <div class="card-b stack">
     <label class="f">Tên đăng nhập<input id="lg-u" class="inp" autocomplete="username" autocapitalize="none" placeholder="VD: taixe1"></label>
     <label class="f">Mã PIN<input id="lg-p" class="inp mono" type="password" inputmode="numeric" autocomplete="current-password" placeholder="4 số"></label>
@@ -884,7 +884,7 @@ function accForm(u){const a=u?ACC[u]:{pin:String(1000+Math.floor(Math.random()*9
    <label class="f">Vai trò<select id="ac-r" class="inp" data-a="noop">${Object.entries(ROLE_NAME).map(([k,l])=>`<option value="${k}" ${a.role===k?'selected':''}>${l}</option>`).join('')}</select></label>
    <label class="f">Lái xe nào (chỉ cho vai trò Tài xế)<select id="ac-d" class="inp">${S.drivers.map(d=>{const c=S.cars.find(x=>x.driver===d.id);return `<option value="${d.id}" ${a.driver===d.id?'selected':''}>${c?c.plate+' · ':''}${esc(d.name)}</option>`}).join('')}</select></label>
    <div class="row"><button class="btn primary" data-a="accSave" data-v="${esc(u||'')}">Lưu</button><button class="btn" data-a="closeModal">Hủy</button></div></div>`)}
-function accText(u){const a=ACC[u];return `Mời bạn dùng thử phần mềm nhà xe GhépXe\nLink: ${location.origin}${location.pathname}\nTên đăng nhập: ${u}\nMã PIN: ${a.pin}\nVai trò: ${ROLE_NAME[a.role]}${a.role==='tai-xe'?' (xe '+(S.cars.find(c=>c.driver===a.driver)||{}).plate+')':''}\nCó nút Góp ý màu vàng ở góc phải, bạn ghi giúp mình chỗ nào khó dùng nhé!`}
+function accText(u){const a=ACC[u];return `Mời bạn dùng thử phần mềm nhà xe Huy Long Taxi\nLink: ${location.origin}${location.pathname}\nTên đăng nhập: ${u}\nMã PIN: ${a.pin}\nVai trò: ${ROLE_NAME[a.role]}${a.role==='tai-xe'?' (xe '+(S.cars.find(c=>c.driver===a.driver)||{}).plate+')':''}\nCó nút Góp ý màu vàng ở góc phải, bạn ghi giúp mình chỗ nào khó dùng nhé!`}
 function copyText(t,msg){const done=()=>toast(msg);if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,()=>{prompt('Sao chép nội dung này:',t)});else prompt('Sao chép nội dung này:',t)}
 const NETA={
  login(){const u=($('#lg-u').value||'').trim().toLowerCase(),p=($('#lg-p').value||'').trim();const a=ACC[u];
@@ -901,7 +901,7 @@ const NETA={
  accShare(el,v){copyText(accText(v),'Đã sao chép lời mời, dán vào Zalo gửi bạn.')},
  resetAsk(){modal(`<div class="card-b stack"><h3>Đặt lại dữ liệu mẫu?</h3><p class="muted small">Toàn bộ đơn, đánh giá, công nợ quay về như ban đầu trên mọi máy. Tài khoản và góp ý giữ nguyên.</p><div class="row"><button class="btn danger" data-a="resetOk">Đặt lại</button><button class="btn" data-a="closeModal">Hủy</button></div></div>`)},
  resetOk(){Object.assign(S,JSON.parse(JSON.stringify(SEED)));SHARED.forEach(k=>LAST[k]=JSON.stringify(S[k]));api('state','PUT',SEED).then(()=>toast('Đã đặt lại dữ liệu mẫu cho mọi máy.')).catch(()=>toast('Lỗi, thử lại.'));modal('');render()},
- fbAllCopy(){const fb=Object.values(FBALL||{}).sort((a,b)=>(a.at||0)-(b.at||0));copyText('Góp ý GhépXe\n'+fb.map((f,i)=>`${i+1}. ${f.who||''} [${f.scr}] ${f.mood?'('+f.mood+') ':''}${f.txt}`).join('\n'),'Đã sao chép góp ý.')},
+ fbAllCopy(){const fb=Object.values(FBALL||{}).sort((a,b)=>(a.at||0)-(b.at||0));copyText('Góp ý Huy Long Taxi\n'+fb.map((f,i)=>`${i+1}. ${f.who||''} [${f.scr}] ${f.mood?'('+f.mood+') ':''}${f.txt}`).join('\n'),'Đã sao chép góp ý.')},
 };
 /* ================== ĐIỀU HƯỚNG VAI TRÒ ================== */
 const ROLES=[['tong-dai','Tổng đài'],['chu-hang','Chủ hãng'],['tai-xe','Tài xế'],['khach-hang','Khách hàng'],['quan-tri','Quản trị nền tảng']];
@@ -1263,7 +1263,7 @@ function invHTML(v){const vat=Math.round(v.amt/1.1*.1);return `<div class="card-
  <div class="invoice stack"><div class="row between"><b>${esc(S.tenant.name)}</b><span class="mono small">Số ${v.no}</span></div><div class="small muted">MST ${S.tenant.mst} · ${esc(S.tenant.addr)}</div>
  <div class="small"><span class="muted">Người mua:</span> ${esc(v.buyer)} · MST ${v.mst}</div>
  <table class="tbl"><tr><td>${esc(v.item)}</td><td class="r num">${money(v.amt-vat)}</td></tr><tr><td class="muted">Thuế GTGT 10%</td><td class="r num">${money(vat)}</td></tr><tr><td><b>Tổng thanh toán</b></td><td class="r num"><b>${money(v.amt)}</b></td></tr></table>
- <div class="small muted">Mã tra cứu: <span class="mono">HT${v.no}X7K</span> · Ký số ngày 14/11/2026 · bản mô phỏng</div></div></div>`}
+ <div class="small muted">Mã tra cứu: <span class="mono">HL${v.no}X7K</span> · Ký số ngày 14/11/2026 · bản mô phỏng</div></div></div>`}
 function oRank(){const r=rankList();
  return `<div class="sec-title"><div><h2>Xếp hạng tài xế · tháng 11</h2><div class="small muted">Điểm tính từ đánh giá khách, đúng giờ, tỷ lệ nhận chuyến, số lần bỏ chuyến và doanh thu</div></div></div>
  <div class="cols2"><div class="card"><div class="card-h"><h3>Chỉ số từng tài xế</h3></div><div class="card-b stack">
@@ -1281,7 +1281,7 @@ function oInfo(){const t=S.tenant;return `<div class="sec-title"><h2>Thông tin 
  <label class="f full">Tên nhà xe<input id="t-name" class="inp" value="${esc(t.name)}"></label><label class="f">Tuyến chính<input id="t-route" class="inp" value="${esc(t.route)}"></label><label class="f">Mã số thuế<input id="t-mst" class="inp mono" value="${t.mst}"></label>
  <label class="f">Hotline<input id="t-hot" class="inp mono" value="${t.hotline}"></label><label class="f">Zalo OA / số Zalo<input id="t-zalo" class="inp mono" value="${t.zalo}"></label><label class="f full">Địa chỉ<input id="t-addr" class="inp" value="${esc(t.addr)}"></label></div>
  <div style="margin-top:12px"><button class="btn primary" data-a="toastMsg" data-v="Đã lưu thông tin nhà xe.">Lưu thay đổi</button></div></div>
- <div class="card card-b stack"><b>Thương hiệu trên app khách</b><div class="brandbar" style="border-radius:10px"><b>${esc(t.name)}</b><div class="small" style="opacity:.85">Đặt xe ghép ${esc(t.route)}</div></div><p class="small muted" style="margin:0">Khách thấy tên, màu và logo của nhà xe, không thấy tên GhépXe. Mỗi nhà xe có dữ liệu riêng, không nhà xe nào xem được khách của nhà xe khác.</p><a class="btn" href="#khach-hang">Xem app khách hàng</a></div></div>`}
+ <div class="card card-b stack"><b>Thương hiệu trên app khách</b><div class="brandbar" style="border-radius:10px"><b>${esc(t.name)}</b><div class="small" style="opacity:.85">Đặt xe ghép ${esc(t.route)}</div></div><p class="small muted" style="margin:0">Khách thấy tên, màu và logo của nhà xe, không thấy tên nền tảng. Mỗi nhà xe có dữ liệu riêng, không nhà xe nào xem được khách của nhà xe khác.</p><a class="btn" href="#khach-hang">Xem app khách hàng</a></div></div>`}
 
 /* ================== TÀI XẾ ================== */
 function phone(inner,nav,notes){return `<div class="phone-stage"><div class="phone"><div class="ph-status"><span class="mono">09:12</span><span>4G · 82%</span></div><div class="ph-body">${inner}</div>${nav||''}</div><div class="notes">${notes}</div></div>`}
@@ -1334,7 +1334,7 @@ function drvMoney(){const t=drvToday();const D=S.drv;const mine=t.rev-t.due;
     ${legend([{l:'Của bạn',v:mine,c:'var(--accent)',txt:money(mine)},{l:'Nộp nhà xe',v:t.due,c:'var(--mark)',txt:money(t.due)}])}
     <div class="small muted">Khách trả ${money(t.rev)} · ${t.pax} khách</div></div>
    <div class="card card-b stack" style="border-color:var(--warn)"><div class="row between"><div><div class="small muted">Phải nộp nhà xe hôm nay</div><div style="font-size:22px;font-weight:800;color:var(--warn)" class="num" data-count="${t.due}" data-fmt="money">${money(t.due)}</div></div>${D.paid?'<span class="pill ok">Đã gửi, chờ xác nhận</span>':''}</div>
-    ${D.qr&&!D.paid?`<canvas class="qr pop-in" width="180" height="180" data-qr="HT-47B12345-${t.due}"></canvas><div class="small" style="text-align:center"><b>${esc(S.tenant.name)}</b><br>STK <span class="mono">1903 4567 8899</span> · Ngân hàng mẫu<br><span class="muted">Mã QR minh họa, không quét được</span></div><button class="btn primary block" data-a="drvPaid">Tôi đã chuyển khoản</button>`
+    ${D.qr&&!D.paid?`<canvas class="qr pop-in" width="180" height="180" data-qr="HL-47B12345-${t.due}"></canvas><div class="small" style="text-align:center"><b>${esc(S.tenant.name)}</b><br>STK <span class="mono">1903 4567 8899</span> · Ngân hàng mẫu<br><span class="muted">Mã QR minh họa, không quét được</span></div><button class="btn primary block" data-a="drvPaid">Tôi đã chuyển khoản</button>`
      :D.paid?'':`<button class="btn primary block" data-a="drvQR">Nộp qua QR</button>`}</div>
    <div class="card"><div class="card-h"><h3>Tiền khách trả trong tuần</h3></div><div class="card-b">${barChart(wk,{h:120})}</div></div></div>`}
 function drvRank(){const r=rankList();const me=r.findIndex(d=>d.id===MYD())+1;
@@ -1390,7 +1390,7 @@ function custRate(){const C=S.cust;const good=['Đúng giờ','Xe sạch, mát',
 function vAdmin(){const T=S.tenants;const pr={'Khởi đầu':490000,'Tăng trưởng':990000,'Chuyên nghiệp':1990000};const mrr=T.filter(t=>t.status==='Đang dùng').reduce((a,t)=>a+pr[t.plan],0);
   const trend=[['T6',1470000],['T7',1970000],['T8',2470000],['T9',3460000],['T10',4450000],['T11',mrr]].map(([l,v])=>({l,v}));
   const pc=[{l:'Khởi đầu',c:'var(--info)'},{l:'Tăng trưởng',c:'var(--accent)'},{l:'Chuyên nghiệp',c:'var(--mark)'}].map(p=>({...p,v:T.filter(t=>t.plan===p.l).length}));
-  return `<div class="sec-title"><div><h2>Quản trị nền tảng GhépXe</h2><div class="small muted">Màn hình của chủ phần mềm · xem mọi nhà xe đang thuê</div></div><button class="btn primary" data-a="addTenant">+ Thêm nhà xe</button></div>
+  return `<div class="sec-title"><div><h2>Quản trị nền tảng</h2><div class="small muted">Màn hình của chủ phần mềm · xem mọi nhà xe đang thuê</div></div><button class="btn primary" data-a="addTenant">+ Thêm nhà xe</button></div>
   ${accPanel()}<div class="kpis" style="margin-bottom:16px"><div class="kpi"><div class="l">Nhà xe</div><div class="v" data-count="${T.length}">${T.length}</div><div class="d muted">${T.filter(t=>t.status==='Dùng thử').length} đang dùng thử</div></div><div class="kpi"><div class="l">Thu thuê bao/tháng</div><div class="v" data-count="${mrr}" data-fmt="mil">${mil(mrr)}</div>${spark(trend.map(x=>x.v))}</div><div class="kpi"><div class="l">Xe trên nền tảng</div><div class="v" data-count="${T.reduce((a,t)=>a+t.cars,0)}">${T.reduce((a,t)=>a+t.cars,0)}</div></div><div class="kpi"><div class="l">Đơn tháng này</div><div class="v" data-count="${T.reduce((a,t)=>a+t.orders,0)}">${T.reduce((a,t)=>a+t.orders,0).toLocaleString('vi-VN')}</div></div></div>
   <div class="card" style="margin-bottom:16px"><div class="card-h"><h3>Bản đồ nhà xe đang thuê</h3><div class="map-legend"><span><i class="dot" style="background:var(--accent)"></i>Đang dùng</span><span><i class="dot" style="background:var(--info)"></i>Dùng thử</span><span><i class="dot" style="background:var(--bad)"></i>Quá hạn</span><span>Vòng tròn: số xe · nét dày: nhiều đơn</span></div></div><div class="card-b map-scroll">${netMap()}</div></div>
   <div class="cols2" style="margin-bottom:16px"><div class="card"><div class="card-h"><h3>Thu thuê bao theo tháng</h3></div><div class="card-b">${barChart(trend,{h:150})}</div></div>
@@ -1454,7 +1454,7 @@ let FB=[];try{FB=JSON.parse(localStorage.getItem('ghepxe-fb')||'[]')}catch(e){FB
 function fbSave(){try{localStorage.setItem('ghepxe-fb',JSON.stringify(FB))}catch(e){}fbCount()}
 function fbCount(){const c=document.getElementById('fb-cnt');if(!c)return;c.textContent=FB.length;c.hidden=!FB.length}
 function screenName(){const r=(ROLES.find(x=>x[0]===role)||[0,''])[1];if(role==='chu-hang'){const t={overview:'Tổng quan',map:'Bản đồ xe',cars:'Xe',drivers:'Tài xế',price:'Bảng giá',debt:'Đối soát công nợ',invoice:'Hóa đơn điện tử',rank:'Xếp hạng tài xế',reviews:'Đánh giá khách',info:'Thông tin nhà xe'}[S.ownerTab];return r+' › '+t}if(role==='tai-xe')return r+' › '+({trip:'Chuyến',money:'Thu nhập',rank:'Xếp hạng'}[S.drv.tab]);return r}
-function fbText(){return 'Góp ý demo GhépXe\n'+FB.map((f,i)=>`${i+1}. [${f.scr}] ${f.mood?'('+f.mood+') ':''}${f.txt}`).join('\n')}
+function fbText(){return 'Góp ý demo Huy Long Taxi\n'+FB.map((f,i)=>`${i+1}. [${f.scr}] ${f.mood?'('+f.mood+') ':''}${f.txt}`).join('\n')}
 function fbModal(){const moods=['Dễ hiểu','Hơi rối','Không hiểu'];
   modal(`<div class="card-b stack"><div class="row between"><h3>Góp ý cho màn hình này</h3><button class="btn sm" data-a="closeModal">Đóng</button></div>
   <div class="pill acc" style="justify-self:start">${esc(screenName())}</div>
