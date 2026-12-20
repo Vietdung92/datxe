@@ -3,7 +3,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Huy Long Taxi">
 <meta name="description" content="Huy Long Taxi: đặt xe Ea Kar ⇄ Buôn Ma Thuột. Hotline 0915 79 4747.">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px;font-family:system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script>window.GX_VER='1797773669';window.GX_LABEL='20:34 20/12';window.GX_DB='https://datxe-demo-default-rtdb.asia-southeast1.firebasedatabase.app'</script>
+<script>window.GX_VER='1797773863';window.GX_LABEL='20:37 20/12';window.GX_DB='https://datxe-demo-default-rtdb.asia-southeast1.firebasedatabase.app'</script>
 </head><body>
 <title>Huy Long Taxi Demo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -879,7 +879,7 @@ function resetCard(){const rq=Object.entries(FBALL||{}).filter(([k,f])=>isReset(
 function accPanel(){if(!ONLINE||!ME||ME.role!=='quan-tri')return '';
   const rows=Object.entries(ACC).sort((a,b)=>a[1].role.localeCompare(b[1].role)||a[0].localeCompare(b[0],'vi',{numeric:true}));
   const fb=Object.values(FBALL||{}).filter(f=>!isReset(f)).sort((a,b)=>(b.at||0)-(a.at||0));
-  return resetCard()+`<div class="card" style="margin-bottom:16px"><div class="card-h"><h3>Tài khoản dùng thử (${rows.length})</h3><div class="row" style="gap:6px"><button class="btn sm" data-a="accNew">+ Tạo tài khoản</button><button class="btn sm danger" data-a="resetAsk">Đặt lại dữ liệu mẫu</button></div></div>
+  return resetCard()+`<div class="card" style="margin-bottom:16px"><div class="card-h"><h3>Tài khoản (${rows.length})</h3><div class="row" style="gap:6px"><button class="btn sm" data-a="accNew">+ Tạo tài khoản</button><button class="btn sm danger" data-a="resetAsk">Đặt lại dữ liệu mẫu</button></div></div>
    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tên đăng nhập</th><th>Mật khẩu</th><th>Vai trò</th><th>Tên hiển thị</th><th></th></tr></thead><tbody>
    ${rows.map(([u,a])=>`<tr><td class="mono"><b>${esc(u)}</b></td><td class="mono">${esc(a.pin)}</td><td><span class="pill ${a.role==='quan-tri'?'bad':a.role==='tai-xe'?'ok':a.role==='khach-hang'?'warn':'info'}">${ROLE_NAME[a.role]||a.role}</span>${a.driver?` <span class="plate">${car((S.cars.find(c=>c.driver===a.driver)||{}).id)?.plate||''}</span>`:''}</td><td>${esc(a.name)}</td>
      <td class="r" style="white-space:nowrap"><button class="btn sm" data-a="accShare" data-v="${esc(u)}">Gửi Zalo</button> <button class="btn sm" data-a="accEdit" data-v="${esc(u)}">Sửa</button>${u===ME.u?'':` <button class="btn sm danger" data-a="accDel" data-v="${esc(u)}">Xóa</button>`}</td></tr>`).join('')}
@@ -926,7 +926,7 @@ const NETA={
  fbAllCopy(){const fb=Object.values(FBALL||{}).filter(f=>!isReset(f)).sort((a,b)=>(a.at||0)-(b.at||0));copyText('Góp ý Huy Long Taxi\n'+fb.map((f,i)=>`${i+1}. ${f.who||''} [${f.scr}] ${f.mood?'('+f.mood+') ':''}${f.txt}`).join('\n'),'Đã sao chép góp ý.')},
 };
 /* ================== ĐIỀU HƯỚNG VAI TRÒ ================== */
-const ROLES=[['tong-dai','Tổng đài'],['chu-hang','Chủ hãng'],['tai-xe','Tài xế'],['khach-hang','Khách hàng'],['quan-tri','Quản trị nền tảng']];
+const ROLES=[['tong-dai','Tổng đài'],['chu-hang','Chủ hãng'],['tai-xe','Tài xế'],['khach-hang','Khách hàng'],['quan-tri','Quản trị']];
 let role='tong-dai';
 function route(){const h=location.hash.slice(1);const al=allowed();role=al.includes(h)?h:(al[0]||'tong-dai');render();window.scrollTo(0,0)}
 function whoChip(){const w=$('#who');if(!w)return;w.innerHTML=ONLINE&&ME?`<i class="net ${NET.live?'on':'off'}" id="net"></i><span>${esc(ME.name)}</span><button data-a="logout">Đăng xuất</button>`:''}
@@ -1359,7 +1359,7 @@ function oInfo(){const t=S.tenant;return `<div class="sec-title"><h2>Thông tin 
  <label class="f full">Tên nhà xe<input id="t-name" class="inp" value="${esc(t.name)}"></label><label class="f">Tuyến chính<input id="t-route" class="inp" value="${esc(t.route)}"></label><label class="f">Mã số thuế<input id="t-mst" class="inp mono" value="${t.mst}"></label>
  <label class="f">Hotline<input id="t-hot" class="inp mono" value="${t.hotline}"></label><label class="f">Zalo OA / số Zalo<input id="t-zalo" class="inp mono" value="${t.zalo}"></label><label class="f full">Địa chỉ<input id="t-addr" class="inp" value="${esc(t.addr)}"></label></div>
  <div style="margin-top:12px"><button class="btn primary" data-a="toastMsg" data-v="Đã lưu thông tin nhà xe.">Lưu thay đổi</button></div></div>
- <div class="card card-b stack"><b>Thương hiệu trên app khách</b><div class="brandbar" style="border-radius:10px"><b>${esc(t.name)}</b><div class="small" style="opacity:.85">Đặt xe ghép ${esc(t.route)}</div></div><p class="small muted" style="margin:0">Khách thấy tên, màu và logo của nhà xe, không thấy tên nền tảng. Mỗi nhà xe có dữ liệu riêng, không nhà xe nào xem được khách của nhà xe khác.</p><a class="btn" href="#khach-hang">Xem app khách hàng</a></div></div>`}
+ <div class="card card-b stack"><b>Thương hiệu trên app khách</b><div class="brandbar" style="border-radius:10px"><b>${esc(t.name)}</b><div class="small" style="opacity:.85">Đặt xe ghép ${esc(t.route)}</div></div><p class="small muted" style="margin:0">App khách mang tên, màu và logo của nhà xe. Dữ liệu khách và doanh thu chỉ nhà xe xem được.</p><a class="btn" href="#khach-hang">Xem app khách hàng</a></div></div>`}
 
 /* ================== TÀI XẾ ================== */
 function phone(inner,nav,notes){return `<div class="phone-stage"><div class="phone"><div class="ph-status"><span class="mono">09:12</span><span>4G · 82%</span></div><div class="ph-body">${inner}</div>${nav||''}</div><div class="notes">${notes}</div></div>`}
@@ -1469,19 +1469,11 @@ function custRate(){const C=S.cust;const good=['Đúng giờ','Xe sạch, mát',
    ${C.stars?`<div class="row" style="justify-content:center;gap:6px">${tags.map(t=>`<button class="tag ${C.tags.includes(t)?'on':''}" data-a="cTag" data-v="${t}">${t}</button>`).join('')}</div><textarea id="c-cmt" class="inp" data-c="cmt" placeholder="Góp ý thêm cho nhà xe (không bắt buộc)">${esc(C.cmt)}</textarea><button class="btn lg brand-btn" data-a="cRate">Gửi đánh giá</button>`:''}</div>`}
 
 /* ================== QUẢN TRỊ NỀN TẢNG ================== */
-function vAdmin(){const T=S.tenants;const pr={'Khởi đầu':490000,'Tăng trưởng':990000,'Chuyên nghiệp':1990000};const mrr=T.filter(t=>t.status==='Đang dùng').reduce((a,t)=>a+pr[t.plan],0);
-  const trend=[['T6',1470000],['T7',1970000],['T8',2470000],['T9',3460000],['T10',4450000],['T11',mrr]].map(([l,v])=>({l,v}));
-  const pc=[{l:'Khởi đầu',c:'var(--info)'},{l:'Tăng trưởng',c:'var(--accent)'},{l:'Chuyên nghiệp',c:'var(--mark)'}].map(p=>({...p,v:T.filter(t=>t.plan===p.l).length}));
-  return `<div class="sec-title"><div><h2>Quản trị nền tảng</h2><div class="small muted">Màn hình của chủ phần mềm · xem mọi nhà xe đang thuê</div></div><button class="btn primary" data-a="addTenant">+ Thêm nhà xe</button></div>
-  ${accPanel()}<div class="kpis" style="margin-bottom:16px"><div class="kpi"><div class="l">Nhà xe</div><div class="v" data-count="${T.length}">${T.length}</div><div class="d muted">${T.filter(t=>t.status==='Dùng thử').length} đang dùng thử</div></div><div class="kpi"><div class="l">Thu thuê bao/tháng</div><div class="v" data-count="${mrr}" data-fmt="mil">${mil(mrr)}</div>${spark(trend.map(x=>x.v))}</div><div class="kpi"><div class="l">Xe trên nền tảng</div><div class="v" data-count="${T.reduce((a,t)=>a+t.cars,0)}">${T.reduce((a,t)=>a+t.cars,0)}</div></div><div class="kpi"><div class="l">Đơn tháng này</div><div class="v" data-count="${T.reduce((a,t)=>a+t.orders,0)}">${T.reduce((a,t)=>a+t.orders,0).toLocaleString('vi-VN')}</div></div></div>
-  <div class="card" style="margin-bottom:16px"><div class="card-h"><h3>Bản đồ nhà xe đang thuê</h3><div class="map-legend"><span><i class="dot" style="background:var(--accent)"></i>Đang dùng</span><span><i class="dot" style="background:var(--info)"></i>Dùng thử</span><span><i class="dot" style="background:var(--bad)"></i>Quá hạn</span><span>Vòng tròn: số xe · nét dày: nhiều đơn</span></div></div><div class="card-b map-scroll">${netMap()}</div></div>
-  <div class="cols2" style="margin-bottom:16px"><div class="card"><div class="card-h"><h3>Thu thuê bao theo tháng</h3></div><div class="card-b">${barChart(trend,{h:150})}</div></div>
-   <div class="card"><div class="card-h"><h3>Nhà xe theo gói</h3></div><div class="card-b row" style="gap:18px;justify-content:center">${donut(pc,{size:140,center:T.length,sub:'nhà xe'})}<div class="lg col">${legend(pc)}</div></div></div></div>
-  <div class="card" style="margin-bottom:16px"><div class="card-h"><h3>Danh sách nhà xe</h3><span class="small muted">Dữ liệu mỗi nhà xe tách riêng</span></div><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Nhà xe</th><th>Gói</th><th>Số xe</th><th>Trạng thái</th><th>Hạn</th><th></th></tr></thead><tbody>
-  ${T.map((t,i)=>`<tr><td><b>${esc(t.name)}</b><div class="small muted">${esc(t.route)}</div></td><td>${t.plan}</td><td>${seatsGlyph(t.cars,'on')}</td><td>${t.status==='Đang dùng'?'<span class="pill ok">Đang dùng</span>':t.status==='Quá hạn'?'<span class="pill bad">Quá hạn</span>':'<span class="pill info">Dùng thử</span>'}</td><td class="small">${t.until}</td><td>${i===0?'<a class="btn sm" href="#chu-hang">Vào xem</a>':t.status==='Quá hạn'?`<button class="btn sm" data-a="toastMsg" data-v="Đã gửi nhắc gia hạn cho ${esc(t.name)}.">Nhắc gia hạn</button>`:''}</td></tr>`).join('')}
-  </tbody></table></div></div>
-  <h3 style="margin-bottom:10px">Gói thuê bao <span class="small muted" style="font-weight:500">· giá minh họa</span></h3>
-  <div class="cols3">${PLANS.map(p=>`<div class="plan ${p.hl?'hl':''}"><div class="row between"><b style="font-size:16px">${p.name}</b>${p.hl?'<span class="pill acc">Phổ biến</span>':''}</div><div><span class="price">${p.price}</span><span class="muted">${p.per}</span></div><ul>${p.f.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`}
+function vAdmin(){const cnt=r=>Object.values(ACC).filter(a=>a.role===r).length;const rq=Object.values(FBALL||{}).filter(isReset).length;const fbn=Object.values(FBALL||{}).filter(f=>!isReset(f)).length;
+  const k=(l,v,d)=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div>${d?`<div class="d muted">${d}</div>`:''}</div>`;
+  return `<div class="sec-title"><div><h2>Quản trị hệ thống</h2><div class="small muted">${esc(S.tenant.name)} · tài khoản nhân viên, cấp lại mật khẩu, góp ý</div></div></div>
+  ${ONLINE?`<div class="kpis" style="margin-bottom:16px">${k('Tổng đài',cnt('tong-dai'))}${k('Chủ hãng',cnt('chu-hang'))}${k('Tài xế',cnt('tai-xe'),Object.values(ACC).filter(a=>a.role==='tai-xe'&&!a.driver).length+' chưa có xe')}${k('Khách hàng',cnt('khach-hang'))}${k('Chờ cấp lại mật khẩu',`<span style="color:${rq?'var(--warn)':'inherit'}">${rq}</span>`)}${k('Góp ý',fbn)}</div>`:''}
+  ${accPanel()||'<div class="card card-b"><p class="muted" style="margin:0">Đăng nhập bằng tài khoản quản trị để tạo, sửa, xóa tài khoản và xử lý đề nghị cấp lại mật khẩu.</p></div>'}`}
 function srcIcon(s){const m={'Hotline':[ICON.phone,'var(--info)'],'Zalo gọi':[ICON.phone,'var(--accent)'],'Zalo nhắn':[ICON.zalo,'var(--accent)'],'App':[ICON.app,'var(--brand)'],'Dọc đường':[ICON.hand,'var(--muted)']}[s]||[ICON.phone,'var(--muted)'];return `<span class="si" style="background:${m[1]}" title="${esc(s)}">${m[0]}</span>`}
 function seatsGlyph(n,cls){return `<span class="pg">${`<i class="p ${cls}"></i>`.repeat(Math.max(0,n))}</span>`}
 function stackBar(parts){return `<div class="stk">${parts.map(p=>`<span class="hfill" style="flex:${p.v};background:${p.c}" title="${esc(p.l)}"></span>`).join('')}</div>`}
