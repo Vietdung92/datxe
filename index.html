@@ -3,7 +3,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Huy Long Taxi">
 <meta name="description" content="Huy Long Taxi: đặt xe Ea Kar ⇄ Buôn Ma Thuột. Hotline 0915 79 4747.">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px;font-family:system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script>window.GX_VER='1797774464';window.GX_LABEL='20:47 20/12';window.GX_DB='https://datxe-demo-default-rtdb.asia-southeast1.firebasedatabase.app'</script>
+<script>window.GX_VER='1797775504';window.GX_LABEL='21:05 20/12';window.GX_DB='https://datxe-demo-default-rtdb.asia-southeast1.firebasedatabase.app';window.GX_KEY='';</script>
 </head><body>
 <title>Huy Long Taxi Demo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -429,6 +429,9 @@ body::before{background:var(--nav)}
 .gmap .leaflet-bar a{width:38px;height:38px;line-height:38px;font-size:20px;background:var(--surface);color:var(--fg);border-color:var(--line)}
 .gmap .leaflet-control-attribution{font-size:10px;background:rgba(255,255,255,.75)}
 .lci{background:none;border:0}
+.netq{font-size:11px;font-weight:700;color:#fff;background:var(--bad);border-radius:8px;padding:1px 7px}
+.new-job{border:2px solid var(--warn);animation:jobpulse 1.4s ease-in-out infinite}
+@keyframes jobpulse{0%,100%{box-shadow:0 0 0 0 rgba(234,88,12,.35)}50%{box-shadow:0 0 0 8px rgba(234,88,12,0)}}
 .lmap.dk .leaflet-tile-pane{filter:invert(.92) hue-rotate(180deg) brightness(.95) contrast(.9)}
 .lpx{position:relative}.lpx-dot{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;background:#fff;border:3px solid var(--pc);box-shadow:0 3px 8px rgba(0,0,0,.35)}
 .lpx.w{--pc:#dc2626}.lpx.a{--pc:#7c3aed}.lpx.w .lpx-dot{animation:pxp 1.6s infinite}
@@ -592,6 +595,12 @@ const PLANS=[
 
 /* ================== TIỆN ÍCH ================== */
 const $=s=>document.querySelector(s);
+const TODAY=()=>new Date(Date.now()+7*3600e3).toISOString().slice(0,10);
+const addD=(d,n)=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)};
+const dm=d=>d?d.slice(8,10)+'/'+d.slice(5,7):'';
+const WD=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'];
+const longDate=d=>WD[new Date(d+'T00:00:00Z').getUTCDay()]+' '+dm(d)+'/'+d.slice(0,4);
+const dayLbl=d=>{const t=TODAY();d=d||t;return d===t?'Hôm nay':d===addD(t,1)?'Ngày mai':d<t?'Quá ngày '+dm(d):dm(d)};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const money=n=>Math.round(n).toLocaleString('vi-VN')+'đ';
 const mil=n=>(n/1e6).toLocaleString('vi-VN',{maximumFractionDigits:1})+' tr';
@@ -839,13 +848,14 @@ function pickPlace(near){S.cust.pickup=near.n;
 /* ================== CHẾ ĐỘ DÙNG CHUNG: đăng nhập + đồng bộ qua Firebase Realtime Database ==================
    Chỉ bật khi bản web có window.GX_DB (đường link cơ sở dữ liệu). Không có thì chạy như demo một máy. */
 const DBU=String(window.GX_DB||'').replace(/\/+$/,'');const ONLINE=!!DBU;
-const SHARED=['orders','reviews','debts','tenants','invoices','seq','regulars'];
-const SEED=JSON.parse(JSON.stringify(Object.fromEntries(SHARED.map(k=>[k,S[k]]))));
+const SHARED=['orders','reviews','debts','tenants','invoices','regulars'];
+S.orders.forEach(o=>{if(!o.date)o.date=TODAY()});
+const SEED=JSON.parse(JSON.stringify(Object.fromEntries(SHARED.map(k=>[k,S[k]]))));SEED.seq=S.seq;
 const ROLE_NAME={'tong-dai':'Tổng đài','chu-hang':'Chủ hãng','tai-xe':'Tài xế','khach-hang':'Khách hàng','quan-tri':'Quản trị'};
 function seedAccounts(){const a={admin:{pin:'9999',role:'quan-tri',name:'Quản trị'},tongdai:{pin:'1111',role:'tong-dai',name:'Tổng đài viên'},chuhang:{pin:'2222',role:'chu-hang',name:'Chủ hãng Huy Long'}};
   S.drivers.forEach((d,i)=>a['taixe'+(i+1)]={pin:'3333',role:'tai-xe',name:d.name,driver:d.id});
   for(let i=1;i<=5;i++)a['khach'+i]={pin:'4444',role:'khach-hang',name:'Khách '+i,phone:'0900 000 00'+i};return a}
-let ME=null,ACC={},FBALL={},NET={ready:!ONLINE,err:'',live:false};const LAST={};
+let ME=null,ACC={},FBALL={},PINS={},MEMBERS={},NET={ready:!ONLINE,err:'',live:false};const LAST={};
 const MYD=()=>ME&&ME.driver||'d1';
 const MYC=()=>(S.cars.find(c=>c.driver===MYD())||S.cars[0]).id;
 const MYNAME=()=>ME&&ME.role==='khach-hang'?ME.name:'Nguyễn Thị Lan';
@@ -853,113 +863,327 @@ const MYPHONE=()=>ME&&ME.role==='khach-hang'?(ME.phone||'—'):'0905 312 448';
 const allowed=()=>!ONLINE?ROLES.map(r=>r[0]):!ME?[]:ME.role==='quan-tri'?ROLES.map(r=>r[0]):[ME.role];
 function arr(x){return Array.isArray(x)?x.filter(v=>v!=null):x&&typeof x==='object'?Object.values(x):[]}
 function normKey(k,v){if(v==null)return SEED[k]&&Array.isArray(SEED[k])?[]:v;
-  if(k==='orders')return arr(v).map(o=>({note:'',car:null,...o}));if(k==='tenants')return arr(v).map(t=>t&&t.name==='Nhà xe Hùng Thịnh'?{...t,name:'Nhà xe Huy Long'}:t);if(k==='reviews'||k==='invoices')return arr(v);return v}
-function api(path,method,body){return fetch(`${DBU}/${path}.json`,{method:method||'GET',headers:body?{'Content-Type':'application/json'}:{},body:body==null?undefined:(typeof body==='string'?body:JSON.stringify(body))}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})}
+  if(k==='orders')return arr(v).map(normO);if(k==='tenants')return arr(v).map(t=>t&&t.name==='Nhà xe Hùng Thịnh'?{...t,name:'Nhà xe Huy Long'}:t);if(k==='reviews'||k==='invoices')return arr(v);return v}
+const normO=o=>({note:'',car:null,...o});
+/* ---------- Đăng nhập bảo mật (Firebase Authentication qua REST). Bật khi có window.GX_KEY ---------- */
+const KEY=String(window.GX_KEY||'');const AUTH=ONLINE&&!!KEY;
+const AUTHU=window.GX_AUTH||'https://identitytoolkit.googleapis.com';const TOKU=window.GX_TOK||'https://securetoken.googleapis.com';
+const EMAIL=u=>u+'@huylongtaxi.app';const PW=p=>'hl-'+p+'-taxi';
+let SESS=null;if(AUTH){try{SESS=JSON.parse(localStorage.getItem('gx-sess')||'null')}catch(e){}}
+function saveSess(s){SESS=s;try{s?localStorage.setItem('gx-sess',JSON.stringify(s)):localStorage.removeItem('gx-sess')}catch(e){}}
+async function idt(path,body){const r=await fetch(`${AUTHU}/v1/accounts:${path}?key=${KEY}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||('HTTP '+r.status));return j}
+const fbSignIn=(u,p)=>idt('signInWithPassword',{email:EMAIL(u),password:PW(p),returnSecureToken:true});
+const fbSignUp=(u,p)=>idt('signUp',{email:EMAIL(u),password:PW(p),returnSecureToken:true});
+const sessFrom=(u,j)=>({u,uid:j.localId,id:j.idToken,rt:j.refreshToken,exp:Date.now()+(+j.expiresIn||3600)*1000});
+let refP=null;
+async function tok(force){if(!AUTH||!SESS)return '';if(!force&&Date.now()<SESS.exp-120000)return SESS.id;
+  if(!refP)refP=fetch(`${TOKU}/v1/token?key=${KEY}`,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(SESS.rt)})
+    .then(r=>r.json().then(j=>{if(!r.ok){const e=new Error('AUTH');e.auth=true;throw e}saveSess({...SESS,id:j.id_token,rt:j.refresh_token,exp:Date.now()+(+j.expires_in||3600)*1000});return SESS.id}))
+    .finally(()=>{refP=null});
+  return refP}
+async function url(path,q){const t=await tok();const qs=[t?'auth='+encodeURIComponent(t):'',q||''].filter(Boolean).join('&');return `${DBU}/${path}.json${qs?'?'+qs:''}`}
+async function api(path,method,body,q){const r=await fetch(await url(path,q),{method:method||'GET',headers:body!=null?{'Content-Type':'application/json'}:{},body:body==null?undefined:(typeof body==='string'?body:JSON.stringify(body))});
+  if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}return r.json()}
+const isAdmin=()=>ME&&ME.role==='quan-tri';
+const pinOf=u=>PINS[u]??(ACC[u]&&ACC[u].pin)??'';
+/* ---------- Lưu từng đơn riêng (state/o/<mã đơn>) + hàng đợi khi mất mạng ---------- */
+let LASTO={};const oj=o=>JSON.stringify(o);
+const idNum=id=>{const m=/^DH(\d+)$/.exec(id||'');return m?+m[1]:1e12};
+function sortOrders(a){return a.sort((x,y)=>idNum(x.id)-idNum(y.id)||String(x.id).localeCompare(String(y.id)))}
+function applyOrders(m){const loc={};S.orders.forEach(o=>loc[o.id]=o);const seen={};const out=[];
+  Object.values(m||{}).forEach(r=>{if(!r||!r.id)return;seen[r.id]=1;const l=loc[r.id];const rn=normO(r);
+    if(l&&LASTO[r.id]!==undefined&&oj(l)!==LASTO[r.id])out.push(l);else{out.push(rn);LASTO[r.id]=oj(rn)}});
+  S.orders.forEach(o=>{if(!seen[o.id]&&LASTO[o.id]===undefined)out.push(o)});
+  Object.keys(LASTO).forEach(id=>{if(!seen[id]&&!out.find(o=>o.id===id))delete LASTO[id]});
+  S.orders=sortOrders(out)}
 function applyRoot(root){root=root||{};const st=root.state||{};
-  SHARED.forEach(k=>{if(st[k]!==undefined){S[k]=normKey(k,st[k]);LAST[k]=JSON.stringify(S[k])}});
-  ACC=root.accounts||{};FBALL=root.feedback||{}}
+  SHARED.forEach(k=>{if(k==='orders')return;if(st[k]!==undefined){S[k]=normKey(k,st[k]);LAST[k]=JSON.stringify(S[k])}});
+  if(st.o)applyOrders(st.o);
+  ACC=root.accounts||{};FBALL=root.feedback||{};PINS=root.pins||{};MEMBERS=root.members||{};
+  SIGNUPS=AUTH?(root.signups||{}):Object.fromEntries(Object.entries(FBALL).filter(([k,f])=>f&&f.type==='signup'))}
 let ROOT={};
 function setPath(obj,path,data){const ks=path.split('/').filter(Boolean);if(!ks.length)return data;let o=obj||{};const top=o;
   for(let i=0;i<ks.length-1;i++){if(o[ks[i]]==null||typeof o[ks[i]]!=='object')o[ks[i]]={};o=o[ks[i]]}
   if(data===null)delete o[ks[ks.length-1]];else o[ks[ks.length-1]]=data;return top}
+/* Hàng đợi: đơn đã sửa mà chưa gửi được thì giữ trong máy (kể cả khi tắt app), có mạng lại tự gửi */
+const QK='gx-queue';
+function saveQueue(){if(!ONLINE)return;const q={};S.orders.forEach(o=>{if(oj(o)!==LASTO[o.id])q[o.id]=o});
+  const sh={};SHARED.forEach(k=>{if(k!=='orders'&&LAST[k]!==undefined&&JSON.stringify(S[k])!==LAST[k])sh[k]=S[k]});
+  try{const n=Object.keys(q).length+Object.keys(sh).length;n?localStorage.setItem(QK,JSON.stringify({q,sh,ids:IDPOOL})):localStorage.removeItem(QK)}catch(e){}NET.pend=Object.keys(q).length;netBadge()}
+function loadQueue(){try{const x=JSON.parse(localStorage.getItem(QK)||'null');if(!x)return;
+  Object.values(x.q||{}).forEach(o=>{const i=S.orders.findIndex(y=>y.id===o.id);if(i>=0)S.orders[i]=o;else S.orders.push(o)});sortOrders(S.orders);
+  Object.entries(x.sh||{}).forEach(([k,v])=>S[k]=v);(x.ids||[]).forEach(id=>{if(!IDPOOL.includes(id))IDPOOL.push(id)})}catch(e){}}
 let rerT=null;
 function softRender(){clearTimeout(rerT);rerT=setTimeout(()=>{const a=document.activeElement;
   if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.closest('#main,#modal-root')){softRender();return}
   if($('#modal-root').innerHTML&&role==='quan-tri'){refreshMaps();return}
   const y=window.scrollY;render();window.scrollTo(0,y)},250)}
-async function netStart(){
-  try{let root=await api('','GET');root=root||{};
-    if(!root.state){await api('state','PUT',SEED);root.state=SEED}
-    if(!root.accounts){root.accounts=seedAccounts();await api('accounts','PUT',root.accounts)}
-    ROOT=root;applyRoot(root);NET.ready=true;
-    try{const u=localStorage.getItem('gx-me');if(u&&ACC[u])ME={u,...ACC[u]}}catch(e){}
-    route();
-    const es=new EventSource(`${DBU}/.json`);
-    const on=ev=>{try{const m=JSON.parse(ev.data);if(!m)return;
-      if(ev.type==='put')ROOT=setPath(ROOT,m.path,m.data);else Object.entries(m.data||{}).forEach(([k,v])=>ROOT=setPath(ROOT,m.path.replace(/\/$/,'')+'/'+k,v));
-      const before=JSON.stringify(SHARED.map(k=>S[k]))+JSON.stringify(ACC);applyRoot(ROOT);
-      if(ME&&!ACC[ME.u]){ME=null;try{localStorage.removeItem('gx-me')}catch(e){}}else if(ME)ME={u:ME.u,...ACC[ME.u]};
-      if(before!==JSON.stringify(SHARED.map(k=>S[k]))+JSON.stringify(ACC))softRender()}catch(e){}};
+/* Mã đơn không trùng: mỗi máy xin trước 5 mã từ máy chủ (cộng dồn nguyên tử), dùng được cả khi mất mạng */
+let IDPOOL=[],idBusy=false;
+function refillIds(){if(!ONLINE||idBusy||IDPOOL.length>=3||(AUTH&&!SESS)||!NET.ready||NET.err)return;idBusy=true;
+  api('state/seq','PUT',{'.sv':{increment:5}}).then(v=>{v=+v;if(v>0){for(let i=v-4;i<=v;i++)IDPOOL.push('DH'+i);saveQueue()}}).catch(()=>{}).finally(()=>{idBusy=false})}
+function newId(){if(!ONLINE)return 'DH'+(S.seq++);let id;while((id=IDPOOL.shift())&&order(id));refillIds();saveQueue();
+  if(id)return id;return 'DH'+Date.now().toString(36).toUpperCase().slice(-6)}
+let ESS=[],PUSHT=null,esT=null;
+function closeStreams(){ESS.forEach(e=>{try{e.close()}catch(_){}});ESS=[]}
+async function openStreams(){closeStreams();const paths=['state','accounts','feedback'];/* ít luồng để không chiếm hết kết nối; mã PIN và đăng ký mới được tải lại định kỳ ở màn quản trị */
+  let t='';try{t=await tok()}catch(e){if(e.auth){authLost();return}}
+  paths.forEach(p=>{const es=new EventSource(`${DBU}/${p}.json${t?'?auth='+encodeURIComponent(t):''}`);ESS.push(es);
+    const on=ev=>{try{const m=JSON.parse(ev.data);if(!m)return;const base=p+(m.path==='/'?'':m.path);
+      if(ev.type==='put')ROOT=setPath(ROOT,base,m.data);else Object.entries(m.data||{}).forEach(([k,v])=>ROOT=setPath(ROOT,base+'/'+k,v));
+      const before=JSON.stringify(S.orders)+JSON.stringify(SHARED.map(k=>S[k]))+JSON.stringify(ACC);applyRoot(ROOT);
+      if(ME&&!ACC[ME.u]){if(Object.keys(ACC).length){logoutLocal();toast('Tài khoản đã bị xóa hoặc đổi.')}}else if(ME)ME={u:ME.u,...ACC[ME.u]};
+      if(before!==JSON.stringify(S.orders)+JSON.stringify(SHARED.map(k=>S[k]))+JSON.stringify(ACC))softRender()}catch(e){}};
     es.addEventListener('put',on);es.addEventListener('patch',on);
-    es.onopen=()=>{NET.live=true;netBadge()};es.onerror=()=>{NET.live=false;netBadge()};
-    setInterval(pushNow,800);
-  }catch(e){NET.err=String(e.message||e);NET.ready=true;render()}}
-function pushNow(){if(!ONLINE||!NET.ready||NET.err)return;SHARED.forEach(k=>{const j=JSON.stringify(S[k]);if(j!==LAST[k]){LAST[k]=j;api('state/'+k,'PUT',j).catch(()=>{LAST[k]=''})}})}
-function netBadge(){const b=document.getElementById('net');if(!b)return;b.className='net '+(NET.live?'on':'off');b.title=NET.live?'Đang đồng bộ với mọi máy':'Mất kết nối, đang thử lại'}
+    es.addEventListener('auth_revoked',()=>{clearTimeout(esT);esT=setTimeout(async()=>{try{await tok(true);openStreams()}catch(e){if(e.auth)authLost()}},300)});
+    es.addEventListener('cancel',()=>{NET.live=false;netBadge()});
+    es.onopen=()=>{NET.live=ESS.every(x=>x.readyState===1);netBadge();if(NET.live)pushNow()};es.onerror=()=>{NET.live=false;netBadge()}})}
+function authLost(){saveSess(null);logoutLocal();toast('Phiên đăng nhập hết hạn hoặc mật khẩu đã đổi. Đăng nhập lại.')}
+function logoutLocal(){ME=null;closeStreams();try{localStorage.removeItem('gx-me')}catch(e){}render()}
+async function loadAll(){
+  const g=(p,opt)=>api(p).catch(e=>{if(!opt||(AUTH&&e.status===401&&p!=='pins'))throw e;return null});
+  let [st,ac,fb,mb]=await Promise.all([g('state'),g('accounts'),g('feedback',1),AUTH?g('members',1):null]);
+  if(!st){st=JSON.parse(JSON.stringify(SEED));delete st.orders;st.o={};SEED.orders.forEach(o=>st.o[o.id]=o);await api('state','PUT',st)}
+  if(!st.o&&st.orders){const m={};arr(st.orders).forEach(o=>{if(o&&o.id)m[o.id]={date:TODAY(),...o}});st.o=m;await api('state/o','PUT',m);api('state/orders','DELETE').catch(()=>{})}
+  {const mx=Math.max(0,...Object.keys(st.o||{}).map(idNum).filter(n=>n<1e12));if(!(+st.seq>=mx)){st.seq=mx;await api('state/seq','PUT',mx).catch(()=>{})}}
+  if(!ac&&!AUTH){ac=seedAccounts();await api('accounts','PUT',ac)}
+  ROOT={state:st,accounts:ac||{},feedback:fb||{},members:mb||{}};
+  S.orders=[];LASTO={};applyRoot(ROOT);loadQueue();
+  if(AUTH){ME=SESS&&ACC[SESS.u]?{u:SESS.u,...ACC[SESS.u]}:null;if(!ME&&SESS){saveSess(null)}}
+  else{try{const u=localStorage.getItem('gx-me');if(u&&ACC[u])ME={u,...ACC[u]}}catch(e){}}
+  if(AUTH&&isAdmin()){await ensureMember();ROOT.pins=await api('pins').catch(()=>({}))||{};ROOT.signups=await api('signups').catch(()=>({}))||{};applyRoot(ROOT);migrateAccounts()}
+  NET.ready=true;NET.err='';route();openStreams();if(!PUSHT)PUSHT=setInterval(pushNow,800);refillIds();autoBackup()}
+const CK='gx-cache';let lastC=0;
+function saveCache(){if(!ONLINE||!ROOT.state)return;lastC=Date.now();try{localStorage.setItem(CK,JSON.stringify({state:ROOT.state,accounts:ROOT.accounts,at:lastC,u:ME&&ME.u}))}catch(e){}}
+function startOffline(){let c=null;try{c=JSON.parse(localStorage.getItem(CK)||'null')}catch(e){}const u=AUTH?SESS&&SESS.u:(()=>{try{return localStorage.getItem('gx-me')}catch(e){return null}})();
+  if(!c||!c.state||!u||!c.accounts||!c.accounts[u])return false;
+  ROOT={state:c.state,accounts:c.accounts,feedback:{}};S.orders=[];LASTO={};applyRoot(ROOT);loadQueue();ME={u,...ACC[u]};NET.ready=true;NET.err='';NET.live=false;NET.off=true;route();
+  if(!PUSHT)PUSHT=setInterval(pushNow,800);toast('Đang mất mạng: dùng dữ liệu lưu trên máy. Thao tác vẫn được ghi lại và tự gửi khi có mạng.');retryOnline();return true}
+let rtT=null;function retryOnline(){clearTimeout(rtT);rtT=setTimeout(async()=>{try{await loadAll();NET.off=false;toast('Đã có mạng lại, dữ liệu đã đồng bộ.')}catch(e){if(AUTH&&(e.auth||e.status===401)){authLost();return}retryOnline()}},6000)}
+async function netStart(){
+  try{if(AUTH&&!SESS){NET.ready=true;route();return}await loadAll()}
+  catch(e){if(AUTH&&(e.auth||e.status===401)){saveSess(null);ME=null;NET.ready=true;route();return}
+    if(!e.status&&startOffline())return;NET.err=String(e.message||e);NET.ready=true;render()}}
+function pushNow(){if(!ONLINE||!NET.ready||NET.err||(AUTH&&!SESS))return;if(Date.now()-lastC>5000&&!NET.off)saveCache();
+  SHARED.forEach(k=>{if(k==='orders'||LAST[k]===undefined)return;const j=JSON.stringify(S[k]);if(j!==LAST[k]){const old=LAST[k];LAST[k]=j;api('state/'+k,'PUT',j).catch(()=>{LAST[k]=old;saveQueue()})}});
+  const patch={};S.orders.forEach(o=>{const j=oj(o);if(j!==LASTO[o.id])patch[o.id]=[o,j]});const ids=Object.keys(patch);
+  if(ids.length){const old={};ids.forEach(id=>{old[id]=LASTO[id];LASTO[id]=patch[id][1]});
+    api('state/o','PATCH',JSON.stringify(Object.fromEntries(ids.map(id=>[id,patch[id][0]])))).then(()=>saveQueue()).catch(()=>{ids.forEach(id=>{if(LASTO[id]===patch[id][1])LASTO[id]=old[id]??'#'});saveQueue()})}
+  saveQueue()}
+window.addEventListener('online',()=>{if(NET.off){clearTimeout(rtT);rtT=setTimeout(retryOnline,0)}pushNow();if(ONLINE&&ME&&!NET.live)openStreams()});
+/* ---------- Thành viên + chuyển tài khoản cũ sang đăng nhập bảo mật ---------- */
+async function ensureMember(){if(!SESS||!ME)return;if(MEMBERS[SESS.uid]===ME.role)return;
+  await api('members/'+SESS.uid,'PUT',JSON.stringify(ME.role)).then(()=>{MEMBERS[SESS.uid]=ME.role;ROOT.members=MEMBERS}).catch(()=>{});
+  if(!ACC[ME.u].uid||ACC[ME.u].pin!=null){const a={...ACC[ME.u],uid:SESS.uid};const p=a.pin;delete a.pin;
+    try{if(p!=null)await api('pins/'+ME.u,'PUT',JSON.stringify(String(p)));await api('accounts/'+ME.u,'PUT',a);ACC[ME.u]=a;ROOT.accounts[ME.u]=a;if(p!=null){PINS[ME.u]=String(p);ROOT.pins={...(ROOT.pins||{}),[ME.u]:String(p)}}}catch(e){}}}
+let MIG={busy:false,done:0,fail:[]};
+async function authUid(u,p){try{return (await fbSignUp(u,p)).localId}catch(e){if(/EMAIL_EXISTS/.test(e.message))return (await fbSignIn(u,p)).localId;throw e}}
+async function migrateAccounts(){if(MIG.busy||!isAdmin())return;const todo=Object.entries(ACC).filter(([u,a])=>a.pin!=null||!a.uid);if(!todo.length)return;MIG={busy:true,done:0,fail:[]};
+  for(const [u,a0] of todo){const p=String(a0.pin??PINS[u]??'');if(!p){MIG.fail.push(u);continue}
+    try{const uid=a0.uid||await authUid(u,p);const a={...a0,uid};delete a.pin;
+      await api('pins/'+u,'PUT',JSON.stringify(p));await api('members/'+uid,'PUT',JSON.stringify(a.role));await api('accounts/'+u,'PUT',a);
+      ACC[u]=a;PINS[u]=p;MEMBERS[uid]=a.role;MIG.done++}catch(e){MIG.fail.push(u+' ('+e.message+')')}}
+  MIG.busy=false;ROOT.accounts=ACC;ROOT.pins=PINS;ROOT.members=MEMBERS;softRender();
+  if(MIG.done)toast(`Đã chuyển ${MIG.done} tài khoản sang đăng nhập bảo mật.`)}
+/* ---------- Sao lưu: mỗi ngày tự chụp 1 bản (máy đầu tiên mở app trong ngày) ---------- */
+function autoBackup(){if(!ONLINE||!ME||!['quan-tri','tong-dai','chu-hang'].includes(ME.role))return;const d=TODAY();const k='gx-bk-'+d;try{if(localStorage.getItem(k))return}catch(e){}
+  api('backups/'+d,'PUT',{at:{'.sv':'timestamp'},by:ME.u,state:ROOT.state,accounts:AUTH?null:ACC}).catch(()=>{}).finally(()=>{try{localStorage.setItem(k,'1')}catch(e){}})}
+function dl(name,obj){const b=new Blob([JSON.stringify(obj,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+function netBadge(){const b=document.getElementById('net');if(!b)return;b.className='net '+(NET.live?'on':'off');b.title=NET.live?'Đang đồng bộ với mọi máy':'Mất kết nối, đang thử lại';const q=document.getElementById('netq');if(q){const n=NET.pend||0;q.textContent=!NET.live?(n?'Mất mạng · '+n+' chờ gửi':'Mất mạng'):n?n+' chờ gửi':'';q.hidden=!q.textContent}}
+let LGTAB='in';
+const REG_ROLES=[['tai-xe','Tài xế'],['tong-dai','Tổng đài'],['khach-hang','Khách hàng']];
 function vLogin(){
   if(!NET.ready)return `<div class="login"><div class="card card-b stack" style="align-items:center"><div class="live" style="color:var(--accent)">Đang kết nối máy chủ...</div></div></div>`;
-  if(NET.err)return `<div class="login"><div class="card card-b stack"><h3>Không kết nối được máy chủ</h3><p class="muted small">Lỗi: ${esc(NET.err)}. Kiểm tra mạng rồi tải lại trang. Nếu vẫn lỗi, báo người gửi link.</p><button class="btn primary" onclick="location.reload()">Tải lại</button></div></div>`;
-  return `<div class="login"><div class="card login-card">
-   <div class="login-top"><div class="logo-mark brand-img" style="width:56px;height:56px"><img src="icon-192.png" alt="Huy Long"></div><h2>Đăng nhập Huy Long Taxi</h2><p>Bản dùng thử · dữ liệu giả lập, dùng chung giữa mọi người</p></div>
-   <div class="card-b stack">
-    <label class="f">Tên đăng nhập<input id="lg-u" class="inp" oninput="const x=ACC[this.value.trim().toLowerCase()],p=document.getElementById('lg-p');p.inputMode=x&&x.role!=='quan-tri'?'numeric':'text';p.placeholder=x&&x.role!=='quan-tri'?'Mã PIN 4 số':'Mật khẩu'" autocomplete="username" autocapitalize="none" placeholder="VD: taixe1"></label>
-    <label class="f">Mật khẩu / mã PIN<span class="pw-wrap"><input id="lg-p" class="inp mono" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" placeholder="Mật khẩu"><button type="button" class="pw-eye" data-a="pwEye" aria-label="Hiện hoặc ẩn mật khẩu">${EYE[0]}</button></span></label>
+  if(NET.err)return `<div class="login"><div class="card card-b stack"><h3>Không kết nối được máy chủ</h3><p class="muted small">Lỗi: ${esc(NET.err)}. Kiểm tra mạng rồi tải lại trang. Nếu vẫn lỗi, báo quản trị viên.</p><button class="btn primary" onclick="location.reload()">Tải lại</button></div></div>`;
+  const tabs=`<div class="seg" style="width:100%"><button style="flex:1" class="${LGTAB==='in'?'on':''}" data-a="lgTab" data-v="in">Đăng nhập</button><button style="flex:1" class="${LGTAB==='reg'?'on':''}" data-a="lgTab" data-v="reg">Đăng ký</button></div>`;
+  const R=S.reg||(S.reg={role:'tai-xe'});
+  const body=LGTAB==='in'?`
+    <label class="f">Tên đăng nhập hoặc số điện thoại<input id="lg-u" class="inp" oninput="const v=this.value.trim().toLowerCase(),x=ACC[v],p=document.getElementById('lg-p'),num=x?x.role!=='quan-tri':/^0\\d{8,10}$/.test(v)&&!AUTH;p.inputMode=num?'numeric':'text'" autocomplete="username" autocapitalize="none" placeholder="VD: 0905123456"></label>
+    <label class="f">Mật khẩu / mã PIN<span class="pw-wrap"><input id="lg-p" class="inp mono" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" placeholder="Mã PIN 4 số hoặc mật khẩu"><button type="button" class="pw-eye" data-a="pwEye" data-v="lg-p" aria-label="Hiện hoặc ẩn mật khẩu">${EYE[0]}</button></span></label>
     <button class="btn primary lg block" data-a="login">Đăng nhập</button>
     <button type="button" class="linkbtn" data-a="forgot">Quên mật khẩu?</button>
-    <p class="small muted" style="margin:0">Chưa có tài khoản? Nhắn người gửi link để được cấp. Mỗi tài khoản vào đúng một vai trò: tổng đài, chủ hãng, tài xế hoặc khách hàng.</p>
-   </div></div></div>`}
+    <p class="small muted" style="margin:0">Chưa có tài khoản? Bấm <b>Đăng ký</b> ở trên, quản trị viên duyệt xong là đăng nhập được.</p>`
+  :`<p class="small muted" style="margin:0">Khai thông tin bên dưới. Quản trị viên nhà xe kiểm tra rồi duyệt, sau đó bạn đăng nhập bằng <b>số điện thoại + mã PIN</b> vừa đặt.</p>
+    <div><div class="small muted" style="font-weight:600;margin-bottom:6px">Bạn là</div><div class="seg" style="width:100%">${REG_ROLES.map(([k,l])=>`<button style="flex:1" class="${R.role===k?'on':''}" data-a="regRole" data-v="${k}">${l}</button>`).join('')}</div></div>
+    <label class="f">Họ và tên<input id="rg-name" class="inp" autocomplete="name" placeholder="VD: Nguyễn Văn An"></label>
+    <label class="f">Số điện thoại (dùng để đăng nhập)<input id="rg-phone" class="inp mono" inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxx"></label>
+    ${R.role==='tai-xe'?`<div class="fgrid"><label class="f">Biển số xe (nếu có xe)<input id="rg-plate" class="inp mono" autocapitalize="characters" placeholder="47B-123.45"></label><label class="f">Loại xe, số chỗ<input id="rg-car" class="inp" placeholder="VD: VF8 5 chỗ"></label><label class="f">Hạng bằng lái<select id="rg-lic" class="inp"><option>B</option><option>B2</option><option>C</option><option>D</option><option>E</option></select></label><label class="f">Số CCCD<input id="rg-id" class="inp mono" inputmode="numeric" placeholder="12 số"></label></div>`
+     :R.role==='tong-dai'?`<label class="f">Số CCCD<input id="rg-id" class="inp mono" inputmode="numeric" placeholder="12 số"></label>`
+     :`<label class="f">Hay đón ở đâu (không bắt buộc)<select id="rg-pick" class="inp"><option value="">Chọn sau</option>${PLACES.map(p=>`<option>${esc(p.n)}</option>`).join('')}</select></label>`}
+    <div class="fgrid"><label class="f">Đặt mã PIN 4 số<span class="pw-wrap"><input id="rg-pin" class="inp mono" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password"><button type="button" class="pw-eye" data-a="pwEye" data-v="rg-pin">${EYE[0]}</button></span></label>
+     <label class="f">Nhập lại mã PIN<input id="rg-pin2" class="inp mono" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password"></label></div>
+    <label class="f">Ghi chú cho quản trị (nếu có)<input id="rg-note" class="inp" placeholder="${R.role==='tai-xe'?'VD: chạy được ca sáng, quen tuyến 10 năm':'VD: người quen anh Long giới thiệu'}"></label>
+    <label class="row small" style="gap:8px;align-items:flex-start"><input type="checkbox" id="rg-ok" style="margin-top:3px"><span>Tôi đồng ý cho nhà xe lưu các thông tin trên để quản lý tài khoản và liên hệ.</span></label>
+    <button class="btn primary lg block" data-a="regSend">Gửi đăng ký</button>`;
+  return `<div class="login"><div class="card login-card">
+   <div class="login-top"><div class="logo-mark brand-img" style="width:56px;height:56px"><img src="icon-192.png" alt="Huy Long"></div><h2>Huy Long Taxi</h2><p>Ea Kar ⇄ Buôn Ma Thuột · Hotline ${esc(S.tenant.hotline)}</p></div>
+   <div class="card-b stack">${tabs}${body}</div></div></div>`}
 const EYE=['<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>','<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>'];
-const isReset=f=>f&&f.type==='reset';
+const isReset=f=>f&&f.type==='reset';const isFb=f=>f&&f.type!=='reset'&&f.type!=='signup';
+const phoneU=p=>String(p||'').replace(/\D/g,'');
+let SIGNUPS={};
+function regCard(){const rq=Object.entries(SIGNUPS||{}).sort((a,b)=>(b[1].at||0)-(a[1].at||0));if(!rq.length)return '';
+  return `<div class="card" style="margin-bottom:16px;border-color:var(--info)"><div class="card-h"><h3>Đăng ký chờ duyệt (${rq.length})</h3></div><div class="card-b stack">
+   ${rq.map(([k,r])=>`<div class="row between" style="gap:10px;align-items:flex-start"><div style="min-width:0"><b>${esc(r.name)}</b> <span class="pill info">${ROLE_NAME[r.role]||r.role}</span> <span class="mono small">${esc(r.phone)}</span>
+     <div class="small muted">${[r.plate&&'Xe '+esc(r.plate),r.car&&esc(r.car),r.lic&&'Bằng '+esc(r.lic),r.cccd&&'CCCD '+esc(r.cccd),r.pick&&'Hay đón '+esc(r.pick),r.note&&esc(r.note)].filter(Boolean).join(' · ')}</div>
+     <div class="small muted">Gửi lúc ${new Date(r.at||0).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})}${ACC[phoneU(r.phone)]?' · <b style="color:var(--bad)">Số này đã có tài khoản</b>':''}</div></div>
+     <div class="row" style="gap:6px"><button class="btn sm primary" data-a="regOk" data-v="${esc(k)}">Duyệt</button><button class="btn sm danger" data-a="regNo" data-v="${esc(k)}">Từ chối</button></div></div>`).join('')}</div></div>`}
 function resetCard(){const rq=Object.entries(FBALL||{}).filter(([k,f])=>isReset(f)).sort((a,b)=>(b[1].at||0)-(a[1].at||0));if(!rq.length)return '';
   return `<div class="card" style="margin-bottom:16px;border-color:var(--warn)"><div class="card-h"><h3>Đề nghị cấp lại mật khẩu (${rq.length})</h3></div><div class="card-b stack">
    ${rq.map(([k,f])=>{const a=ACC[f.u];return `<div class="row between" style="gap:10px"><div style="min-width:0"><b class="mono">${esc(f.u)}</b> ${a?`<span class="pill info">${ROLE_NAME[a.role]||a.role}</span> ${esc(a.name)}`:'<span class="pill bad">Không có tài khoản này</span>'}
      <div class="small muted">${f.phone?'Liên hệ '+esc(f.phone)+' · ':''}${new Date(f.at||0).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})}${f.note?' · '+esc(f.note):''}</div></div>
      <div class="row" style="gap:6px">${a?`<button class="btn sm primary" data-a="resetDo" data-v="${esc(k)}">Đặt mật khẩu mới</button>`:''}<button class="btn sm" data-a="resetDone" data-v="${esc(k)}">Xong</button></div></div>`}).join('')}</div></div>`}
+const RULES=`{
+  "rules": {
+    "state": {
+      ".read": "root.child('members').child(auth.uid).exists()",
+      ".write": "root.child('members').child(auth.uid).exists()"
+    },
+    "accounts": {
+      ".read": "root.child('members').child(auth.uid).exists()",
+      "$u": {
+        ".read": "!data.child('uid').exists()",
+        ".write": "root.child('members').child(auth.uid).val() === 'quan-tri'"
+      }
+    },
+    "members": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "root.child('members').child(auth.uid).val() === 'quan-tri' || (!root.child('members').exists() && auth.uid === $uid && newData.val() === 'quan-tri')"
+      }
+    },
+    "pins": {
+      ".read": "root.child('members').child(auth.uid).val() === 'quan-tri'",
+      ".write": "root.child('members').child(auth.uid).val() === 'quan-tri'"
+    },
+    "signups": {
+      ".read": "root.child('members').child(auth.uid).val() === 'quan-tri'",
+      "$id": { ".write": "!data.exists() || root.child('members').child(auth.uid).val() === 'quan-tri'" }
+    },
+    "feedback": {
+      ".read": "root.child('members').child(auth.uid).exists()",
+      "$id": { ".write": "!data.exists() || root.child('members').child(auth.uid).val() === 'quan-tri'" }
+    },
+    "backups": {
+      ".read": "root.child('members').child(auth.uid).val() === 'quan-tri'",
+      "$d": { ".write": "(root.child('members').child(auth.uid).exists() && !data.exists()) || root.child('members').child(auth.uid).val() === 'quan-tri'" }
+    }
+  }
+}`;
+let BK=null;
+function secCard(){const left=Object.entries(ACC).filter(([u,a])=>a.pin!=null||!a.uid);const dflt=ACC.admin&&String(pinOf('admin'))==='9999'&&Object.keys(ACC).some(u=>u!=='admin'&&ACC[u].role==='quan-tri');
+  return `<div class="card" style="margin-bottom:16px"><div class="card-h"><h3>Bảo mật và sao lưu</h3></div><div class="card-b stack">
+   ${AUTH?`<div class="row" style="gap:8px"><span class="pill ok">Đăng nhập bảo mật: BẬT</span>${left.length?`<span class="pill warn">${MIG.busy?'Đang chuyển':'Còn'} ${left.length} tài khoản cũ</span><button class="btn sm" data-a="migNow">Chuyển ngay</button>`:'<span class="pill ok">Mọi tài khoản đã chuyển</span>'}</div>
+     ${MIG.fail.length?`<div class="small" style="color:var(--bad)">Không chuyển được: ${esc(MIG.fail.join(', '))}</div>`:''}
+     <details><summary class="small" style="cursor:pointer;font-weight:700">Luật Firebase (dán vào Realtime Database › Rules sau khi mọi tài khoản đã chuyển)</summary><pre class="small mono" style="white-space:pre-wrap;max-height:240px;overflow:auto;background:var(--surface2);padding:8px;border-radius:8px">${esc(RULES)}</pre><button class="btn sm" data-a="rulesCopy">Sao chép luật</button></details>`
+   :`<div class="small"><span class="pill warn">Đăng nhập bảo mật: CHƯA BẬT</span> Mã PIN đang lưu dạng chữ thường, ai có link cơ sở dữ liệu đều đọc được. Cần Web API key của Firebase để bật.</div>`}
+   ${dflt?`<div class="small" style="color:var(--bad)"><b>Nên xóa tài khoản mặc định admin / 9999</b> vì ai cũng đoán được.</div>`:''}
+   <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn sm" data-a="bkNow">Tải bản sao lưu hiện tại</button><button class="btn sm" data-a="bkList">Xem bản sao lưu hằng ngày</button></div>
+   ${BK?`<div class="stack" style="gap:6px">${BK.length?BK.map(d=>`<div class="row between small"><span class="mono">${d.split('-').reverse().join('/')}</span><span class="row" style="gap:6px"><button class="btn sm" data-a="bkGet" data-v="${d}">Tải về</button><button class="btn sm danger" data-a="bkRestore" data-v="${d}">Khôi phục</button></span></div>`).join(''):'<div class="small muted">Chưa có bản sao lưu nào.</div>'}</div>`:''}
+   <div class="small muted">Mỗi ngày, máy đầu tiên của tổng đài, chủ hãng hoặc quản trị mở app sẽ tự chụp một bản sao lưu. Giữ 30 ngày gần nhất.</div></div></div>`}
 function accPanel(){if(!ONLINE||!ME||ME.role!=='quan-tri')return '';
   const rows=Object.entries(ACC).sort((a,b)=>a[1].role.localeCompare(b[1].role)||a[0].localeCompare(b[0],'vi',{numeric:true}));
-  const fb=Object.values(FBALL||{}).filter(f=>!isReset(f)).sort((a,b)=>(b.at||0)-(a.at||0));
-  return resetCard()+`<div class="card" style="margin-bottom:16px"><div class="card-h"><h3>Tài khoản (${rows.length})</h3><div class="row" style="gap:6px"><button class="btn sm" data-a="accNew">+ Tạo tài khoản</button><button class="btn sm danger" data-a="resetAsk">Đặt lại dữ liệu mẫu</button></div></div>
+  const fb=Object.values(FBALL||{}).filter(isFb).sort((a,b)=>(b.at||0)-(a.at||0));
+  return regCard()+resetCard()+`<div class="card" style="margin-bottom:16px"><div class="card-h"><h3>Tài khoản (${rows.length})</h3><div class="row" style="gap:6px"><button class="btn sm" data-a="accNew">+ Tạo tài khoản</button></div></div>
    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tên đăng nhập</th><th>Mật khẩu</th><th>Vai trò</th><th>Tên hiển thị</th><th></th></tr></thead><tbody>
-   ${rows.map(([u,a])=>`<tr><td class="mono"><b>${esc(u)}</b></td><td class="mono">${esc(a.pin)}</td><td><span class="pill ${a.role==='quan-tri'?'bad':a.role==='tai-xe'?'ok':a.role==='khach-hang'?'warn':'info'}">${ROLE_NAME[a.role]||a.role}</span>${a.driver?` <span class="plate">${car((S.cars.find(c=>c.driver===a.driver)||{}).id)?.plate||''}</span>`:''}</td><td>${esc(a.name)}</td>
+   ${rows.map(([u,a])=>`<tr><td class="mono"><b>${esc(u)}</b></td><td class="mono">${esc(pinOf(u))}</td><td><span class="pill ${a.role==='quan-tri'?'bad':a.role==='tai-xe'?'ok':a.role==='khach-hang'?'warn':'info'}">${ROLE_NAME[a.role]||a.role}</span>${a.driver?` <span class="plate">${car((S.cars.find(c=>c.driver===a.driver)||{}).id)?.plate||''}</span>`:''}</td><td>${esc(a.name)}${a.phone?`<div class="small muted mono">${esc(a.phone)}</div>`:''}</td>
      <td class="r" style="white-space:nowrap"><button class="btn sm" data-a="accShare" data-v="${esc(u)}">Gửi Zalo</button> <button class="btn sm" data-a="accEdit" data-v="${esc(u)}">Sửa</button>${u===ME.u?'':` <button class="btn sm danger" data-a="accDel" data-v="${esc(u)}">Xóa</button>`}</td></tr>`).join('')}
-   </tbody></table></div></div>
+   </tbody></table></div></div>`+secCard()+`
   <div class="card" style="margin-bottom:16px"><div class="card-h"><h3>Góp ý của mọi người (${fb.length})</h3>${fb.length?'<button class="btn sm" data-a="fbAllCopy">Sao chép tất cả</button>':''}</div>
-   <div class="card-b stack" style="max-height:360px;overflow:auto">${fb.length?fb.map(f=>`<div class="fb-item"><span class="fb-scr">${esc(f.who||'')} · ${esc(f.scr)}${f.mood?' · '+esc(f.mood):''} · ${new Date(f.at||0).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})}</span>${esc(f.txt)}</div>`).join(''):'<div class="empty">Chưa có góp ý. Khi bạn bè bấm nút Góp ý, nội dung hiện ở đây.</div>'}</div></div>`}
-function accForm(u){const a=u?ACC[u]:{pin:String(1000+Math.floor(Math.random()*9000)),role:'tai-xe',name:'',driver:''};
-  modal(`<div class="card-b stack"><h3>${u?'Sửa tài khoản':'Tạo tài khoản mới'}</h3>
-   <label class="f">Tên đăng nhập (chữ thường, không dấu)<input id="ac-u" class="inp mono" value="${esc(u||'')}" ${u?'disabled':''} placeholder="VD: tuan.taixe"></label>
+   <div class="card-b stack" style="max-height:360px;overflow:auto">${fb.length?fb.map(f=>`<div class="fb-item"><span class="fb-scr">${esc(f.who||'')} · ${esc(f.scr)}${f.mood?' · '+esc(f.mood):''} · ${new Date(f.at||0).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})}</span>${esc(f.txt)}</div>`).join(''):'<div class="empty">Chưa có góp ý.</div>'}</div></div>`}
+function accForm(u,pre){const a=u?{...ACC[u],pin:pinOf(u)}:{pin:String(1000+Math.floor(Math.random()*9000)),role:'tai-xe',name:'',driver:'',...(pre||{})};const nu=u||(pre&&pre.u)||'';
+  modal(`<div class="card-b stack"><h3>${u?'Sửa tài khoản':pre?'Duyệt đăng ký':'Tạo tài khoản mới'}</h3>
+   <label class="f">Tên đăng nhập (số điện thoại hoặc chữ thường không dấu)<input id="ac-u" class="inp mono" value="${esc(nu)}" ${u?'disabled':''} placeholder="VD: 0905123456"></label>
    <label class="f">Mật khẩu / PIN<input id="ac-p" class="inp mono" value="${esc(a.pin)}" autocapitalize="none" placeholder="Quản trị: mật khẩu ≥6 ký tự · vai trò khác: PIN 4 số"></label>
    <label class="f">Tên hiển thị<input id="ac-n" class="inp" value="${esc(a.name)}" placeholder="VD: Anh Tuấn"></label>
+   <label class="f">Số điện thoại<input id="ac-ph" class="inp mono" value="${esc(a.phone||'')}" inputmode="tel" placeholder="09xx xxx xxx"></label>
    <label class="f">Vai trò<select id="ac-r" class="inp" data-a="noop" onchange="document.getElementById('ac-dw').style.display=this.value==='tai-xe'?'':'none'">${Object.entries(ROLE_NAME).map(([k,l])=>`<option value="${k}" ${a.role===k?'selected':''}>${l}</option>`).join('')}</select></label>
    <label class="f" id="ac-dw" style="${a.role==='tai-xe'?'':'display:none'}">Xe của tài xế (để trống nếu chưa có xe)<select id="ac-d" class="inp"><option value="" ${a.driver?'':'selected'}>Chưa có xe</option>${S.drivers.map(d=>{const c=S.cars.find(x=>x.driver===d.id);return `<option value="${d.id}" ${a.driver===d.id?'selected':''}>${c?c.plate+' · ':''}${esc(d.name)}</option>`}).join('')}</select></label>
-   <div class="row"><button class="btn primary" data-a="accSave" data-v="${esc(u||'')}">Lưu</button><button class="btn" data-a="closeModal">Hủy</button></div></div>`)}
-function accText(u){const a=ACC[u];return `Mời bạn dùng thử phần mềm nhà xe Huy Long Taxi\nLink: ${location.origin}${location.pathname}\nTên đăng nhập: ${u}\nMã PIN: ${a.pin}\nVai trò: ${ROLE_NAME[a.role]}${a.role==='tai-xe'?' (xe '+(S.cars.find(c=>c.driver===a.driver)||{}).plate+')':''}\nCó nút Góp ý màu vàng ở góc phải, bạn ghi giúp mình chỗ nào khó dùng nhé!`}
+   ${pre&&pre.info?`<div class="small muted">${esc(pre.info)}</div>`:''}
+   <div class="row"><button class="btn primary" data-a="accSave" data-v="${esc(u||'')}" ${pre&&pre.key?`data-reg="${esc(pre.key)}"`:''}>${pre?'Duyệt và tạo tài khoản':'Lưu'}</button><button class="btn" data-a="closeModal">Hủy</button></div></div>`)}
+function accText(u){const a=ACC[u];return `Tài khoản Huy Long Taxi của bạn đã sẵn sàng\nLink: ${location.origin}${location.pathname}\nTên đăng nhập: ${u}\nMã PIN: ${pinOf(u)}\nVai trò: ${ROLE_NAME[a.role]}${a.role==='tai-xe'&&a.driver?' (xe '+((S.cars.find(c=>c.driver===a.driver)||{}).plate||'')+')':''}\nMở link bằng Safari/Chrome, bấm Chia sẻ › Thêm vào Màn hình chính để dùng như app và nhận thông báo.`}
 function copyText(t,msg){const done=()=>toast(msg);if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,()=>{prompt('Sao chép nội dung này:',t)});else prompt('Sao chép nội dung này:',t)}
+async function afterLogin(u){S.cust={...S.cust,step:'book',orderId:null};await loadAll();if(!ME){toast('Tài khoản không còn tồn tại.');return}
+  location.hash=ME.role==='quan-tri'?'tong-dai':ME.role;route();toast('Xin chào '+ME.name+'!')}
+window.addEventListener('hashchange',()=>{if(location.hash==='#quan-tri'&&AUTH&&isAdmin())adminPull()});
 const NETA={
- login(){const u=($('#lg-u').value||'').trim().toLowerCase(),p=($('#lg-p').value||'').trim();const a=ACC[u];
-   if(!a||String(a.pin)!==p){toast('Sai tên đăng nhập hoặc mật khẩu.');return}
-   ME={u,...a};try{localStorage.setItem('gx-me',u)}catch(e){}S.cust={...S.cust,step:'book',orderId:null};location.hash=a.role==='quan-tri'?'tong-dai':a.role;route();toast('Xin chào '+a.name+'!')},
- pwEye(el){const p=$('#lg-p');const show=p.type==='password';p.type=show?'text':'password';el.innerHTML=EYE[show?1:0];p.focus()},
- forgot(){const u=($('#lg-u')?.value||'').trim();modal(`<div class="card-b stack"><h3>Quên mật khẩu</h3><p class="small muted" style="margin:0">Gửi đề nghị tới quản trị viên. Quản trị đặt mật khẩu mới rồi báo lại cho bạn qua điện thoại hoặc Zalo.</p>
-   <label class="f">Tên đăng nhập<input id="fg-u" class="inp mono" autocapitalize="none" value="${esc(u)}" placeholder="VD: taixe1"></label>
+ lgTab(el,v){LGTAB=v;render()},
+ regRole(el,v){S.reg.role=v;render()},
+ async regSend(){const g=id=>($('#'+id)?.value||'').trim();const R=S.reg;const name=g('rg-name'),phone=g('rg-phone'),pin=g('rg-pin');
+   if(name.length<3){toast('Nhập họ và tên.');return}if(!/^0\d{9}$/.test(phoneU(phone))){toast('Số điện thoại cần đủ 10 số, bắt đầu bằng 0.');return}
+   if(!/^\d{4}$/.test(pin)){toast('Mã PIN cần đúng 4 số.');return}if(pin!==g('rg-pin2')){toast('Hai lần nhập mã PIN chưa khớp.');return}
+   if(/^(\d)\1{3}$|^1234$|^0000$/.test(pin)){toast('Mã PIN dễ đoán quá, chọn số khác nhé.');return}
+   if(!$('#rg-ok').checked){toast('Đánh dấu đồng ý lưu thông tin để gửi đăng ký.');return}
+   const r={role:R.role,name,phone,pin,note:g('rg-note'),at:Date.now()};if(R.role==='tai-xe'){r.plate=g('rg-plate');r.car=g('rg-car');r.lic=g('rg-lic');r.cccd=g('rg-id')}if(R.role==='tong-dai')r.cccd=g('rg-id');if(R.role==='khach-hang')r.pick=g('rg-pick');
+   if(!AUTH)r.type='signup';
+   try{await api(AUTH?'signups':'feedback','POST',r);modal(`<div class="card-b stack" style="align-items:center;text-align:center"><div style="font-size:40px">✅</div><h3>Đã gửi đăng ký</h3><p class="small muted" style="margin:0">Quản trị viên nhà xe sẽ kiểm tra và duyệt. Sau khi được duyệt, bạn đăng nhập bằng số <b class="mono">${esc(phoneU(phone))}</b> và mã PIN vừa đặt. Cần gấp, gọi ${esc(S.tenant.hotline)}.</p><button class="btn primary" data-a="closeModal">Xong</button></div>`);LGTAB='in';render()}
+   catch(e){toast('Gửi lỗi, kiểm tra mạng rồi thử lại.')}},
+ regOk(el,v){const r=SIGNUPS[v];if(!r)return;accForm('',{u:phoneU(r.phone),pin:r.pin,role:r.role,name:r.name,phone:r.phone,key:v,info:[r.plate&&'Xe '+r.plate,r.car,r.lic&&'Bằng '+r.lic,r.cccd&&'CCCD '+r.cccd,r.note].filter(Boolean).join(' · ')})},
+ regNo(el,v){modal(`<div class="card-b stack"><h3>Từ chối đăng ký của ${esc(SIGNUPS[v]?.name||'')}?</h3><div class="row"><button class="btn danger" data-a="regNoOk" data-v="${esc(v)}">Từ chối</button><button class="btn" data-a="closeModal">Hủy</button></div></div>`)},
+ regNoOk(el,v){delete SIGNUPS[v];api((AUTH?'signups/':'feedback/')+v,'DELETE').catch(()=>{});modal('');render();toast('Đã từ chối đăng ký.')},
+ async login(){const u0=($('#lg-u').value||'').trim().toLowerCase(),p=($('#lg-p').value||'').trim();const u=ACC[u0]||!/^[\d\s.]+$/.test(u0)?u0:phoneU(u0);
+   if(!u||!p){toast('Nhập tên đăng nhập và mật khẩu.');return}
+   if(!AUTH){const a=ACC[u];if(!a||String(a.pin)!==p){toast('Sai tên đăng nhập hoặc mật khẩu.');return}
+     ME={u,...a};try{localStorage.setItem('gx-me',u)}catch(e){}S.cust={...S.cust,step:'book',orderId:null};location.hash=a.role==='quan-tri'?'tong-dai':a.role;route();autoBackup();toast('Xin chào '+a.name+'!');return}
+   const btn=$('[data-a="login"]');if(btn){btn.disabled=true;btn.textContent='Đang đăng nhập...'}
+   try{try{saveSess(sessFrom(u,await fbSignIn(u,p)))}
+     catch(e){if(!/INVALID_LOGIN_CREDENTIALS|EMAIL_NOT_FOUND|INVALID_PASSWORD/.test(e.message))throw e;
+       let a=null;try{a=await api('accounts/'+u)}catch(_){}
+       if(!a||a.pin==null||String(a.pin)!==p){toast('Sai tên đăng nhập hoặc mã PIN.');render();return}
+       if(a.role!=='quan-tri'){toast('Hệ thống vừa nâng cấp bảo mật. Nhờ quản trị viên đăng nhập trước một lần rồi bạn thử lại.');render();return}
+       saveSess(sessFrom(u,await fbSignUp(u,p)))}
+     await afterLogin(u)}
+   catch(e){toast(/TOO_MANY/.test(e.message)?'Nhập sai nhiều lần, đợi vài phút rồi thử lại.':'Không đăng nhập được: '+e.message);render()}},
+ pwEye(el,v){const p=$('#'+(v||'lg-p'));const show=p.type==='password';p.type=show?'text':'password';el.innerHTML=EYE[show?1:0];p.focus()},
+ forgot(){const u=($('#lg-u')?.value||'').trim();modal(`<div class="card-b stack"><h3>Quên mật khẩu</h3><p class="small muted" style="margin:0">Gửi đề nghị tới quản trị viên. Quản trị đặt mã PIN mới rồi báo lại cho bạn qua điện thoại hoặc Zalo.</p>
+   <label class="f">Tên đăng nhập hoặc số điện thoại<input id="fg-u" class="inp mono" autocapitalize="none" value="${esc(u)}" placeholder="VD: 0905123456"></label>
    <label class="f">Số điện thoại liên hệ<input id="fg-p" class="inp mono" inputmode="tel" placeholder="09xx xxx xxx"></label>
    <label class="f">Ghi chú (nếu có)<input id="fg-n" class="inp" placeholder="VD: đổi điện thoại mới"></label>
    <div class="row"><button class="btn primary" data-a="forgotSend">Gửi đề nghị</button><button class="btn" data-a="closeModal">Hủy</button></div></div>`)},
  forgotSend(){const u=$('#fg-u').value.trim().toLowerCase(),ph=$('#fg-p').value.trim();if(!u){toast('Nhập tên đăng nhập.');return}if(!ph){toast('Nhập số điện thoại để quản trị gọi lại.');return}
-   api('feedback','POST',{type:'reset',u,phone:ph,note:$('#fg-n').value.trim(),at:Date.now()}).then(()=>{modal('');toast('Đã gửi đề nghị. Quản trị viên sẽ liên hệ lại.')}).catch(()=>toast('Gửi lỗi, thử lại.'))},
+   api('feedback','POST',{type:'reset',u:/^[\d\s.]+$/.test(u)?phoneU(u):u,phone:ph,note:$('#fg-n').value.trim(),at:Date.now()}).then(()=>{modal('');toast('Đã gửi đề nghị. Quản trị viên sẽ liên hệ lại.')}).catch(()=>toast('Gửi lỗi, thử lại.'))},
  resetDo(el,v){const f=FBALL[v];accForm(f.u);api('feedback/'+v,'DELETE').catch(()=>{})},
  resetDone(el,v){delete FBALL[v];api('feedback/'+v,'DELETE').catch(()=>{});render()},
- logout(){ME=null;try{localStorage.removeItem('gx-me')}catch(e){}render()},
+ logout(){if(AUTH)saveSess(null);logoutLocal()},
  accNew(){accForm('')},accEdit(el,v){accForm(v)},
- accSave(el,v){const u=(v||$('#ac-u').value||'').trim().toLowerCase();if(!/^[a-z0-9_-]{3,20}$/.test(u)){toast('Tên đăng nhập 3–20 ký tự: chữ thường không dấu, số, gạch dưới.');return}
+ async accSave(el,v){const u=(v||$('#ac-u').value||'').trim().toLowerCase();if(!/^[a-z0-9_-]{3,20}$/.test(u)){toast('Tên đăng nhập 3–20 ký tự: số điện thoại, chữ thường không dấu, số, gạch dưới.');return}
    if(!v&&ACC[u]){toast('Tên đăng nhập đã có.');return}const r=$('#ac-r').value;
    const pin=$('#ac-p').value.trim();
    if(r==='quan-tri'){if(pin.length<6){toast('Mật khẩu quản trị cần ít nhất 6 ký tự.');return}}else if(!/^\d{4}$/.test(pin)){toast('Tổng đài, chủ hãng, tài xế, khách dùng mã PIN đúng 4 số.');return}
-   const a={pin,role:r,name:$('#ac-n').value.trim()||u};if(r==='tai-xe'&&$('#ac-d').value)a.driver=$('#ac-d').value;if(r==='khach-hang')a.phone=ACC[u]?.phone||'0900 000 000';
-   ACC[u]=a;api('accounts/'+u,'PUT',a).then(()=>toast('Đã lưu tài khoản '+u)).catch(()=>toast('Lưu lỗi, thử lại.'));modal('');render()},
+   const a={role:r,name:$('#ac-n').value.trim()||u};const ph=$('#ac-ph').value.trim();if(ph)a.phone=ph;if(r==='tai-xe'&&$('#ac-d').value)a.driver=$('#ac-d').value;if(r==='khach-hang'&&!a.phone)a.phone=ACC[u]?.phone||u;
+   const reg=el.dataset.reg;el.disabled=true;
+   try{if(!AUTH){a.pin=pin;await api('accounts/'+u,'PUT',a)}
+     else{const old=v?String(pinOf(u)):'';let uid=v?ACC[u].uid:'';
+       if(!v)uid=await authUid(u,pin);
+       else if(pin!==old){const j=await fbSignIn(u,old);const k=await idt('update',{idToken:j.idToken,password:PW(pin),returnSecureToken:u===ME.u});if(u===ME.u)saveSess(sessFrom(u,k));uid=j.localId}
+       a.uid=uid;await api('pins/'+u,'PUT',JSON.stringify(pin));await api('members/'+uid,'PUT',JSON.stringify(r));await api('accounts/'+u,'PUT',a);PINS[u]=pin;MEMBERS[uid]=r}
+     ACC[u]=a;if(reg){delete SIGNUPS[reg];api((AUTH?'signups/':'feedback/')+reg,'DELETE').catch(()=>{})}
+     modal('');render();toast(reg?'Đã duyệt. Bấm Gửi Zalo để báo cho người đăng ký.':'Đã lưu tài khoản '+u)}
+   catch(e){el.disabled=false;toast('Lưu lỗi: '+e.message)}},
  accDel(el,v){modal(`<div class="card-b stack"><h3>Xóa tài khoản ${esc(v)}?</h3><p class="muted small">Người đang dùng tài khoản này sẽ bị đăng xuất.</p><div class="row"><button class="btn danger" data-a="accDelOk" data-v="${esc(v)}">Xóa</button><button class="btn" data-a="closeModal">Hủy</button></div></div>`)},
- accDelOk(el,v){delete ACC[v];api('accounts/'+v,'DELETE').catch(()=>{});modal('');render();toast('Đã xóa '+v)},
- accShare(el,v){copyText(accText(v),'Đã sao chép lời mời, dán vào Zalo gửi bạn.')},
- resetAsk(){modal(`<div class="card-b stack"><h3>Đặt lại dữ liệu mẫu?</h3><p class="muted small">Toàn bộ đơn, đánh giá, công nợ quay về như ban đầu trên mọi máy. Tài khoản và góp ý giữ nguyên.</p><div class="row"><button class="btn danger" data-a="resetOk">Đặt lại</button><button class="btn" data-a="closeModal">Hủy</button></div></div>`)},
- resetOk(){Object.assign(S,JSON.parse(JSON.stringify(SEED)));SHARED.forEach(k=>LAST[k]=JSON.stringify(S[k]));api('state','PUT',SEED).then(()=>toast('Đã đặt lại dữ liệu mẫu cho mọi máy.')).catch(()=>toast('Lỗi, thử lại.'));modal('');render()},
- fbAllCopy(){const fb=Object.values(FBALL||{}).filter(f=>!isReset(f)).sort((a,b)=>(a.at||0)-(b.at||0));copyText('Góp ý Huy Long Taxi\n'+fb.map((f,i)=>`${i+1}. ${f.who||''} [${f.scr}] ${f.mood?'('+f.mood+') ':''}${f.txt}`).join('\n'),'Đã sao chép góp ý.')},
+ async accDelOk(el,v){const a=ACC[v];
+   if(AUTH&&a){try{const j=await fbSignIn(v,String(pinOf(v)));await idt('delete',{idToken:j.idToken})}catch(e){}
+     if(a.uid)api('members/'+a.uid,'DELETE').catch(()=>{});api('pins/'+v,'DELETE').catch(()=>{});delete PINS[v]}
+   delete ACC[v];api('accounts/'+v,'DELETE').catch(()=>{});modal('');render();toast('Đã xóa '+v)},
+ accShare(el,v){copyText(accText(v),'Đã sao chép thông tin tài khoản, dán vào Zalo gửi người dùng.')},
+ migNow(){migrateAccounts();toast('Đang chuyển tài khoản...')},
+ rulesCopy(){copyText(RULES,'Đã sao chép luật. Dán vào Firebase › Realtime Database › Rules rồi bấm Publish.')},
+ bkNow(){dl('huylong-saoluu-'+TODAY()+'.json',{at:new Date().toISOString(),state:ROOT.state,accounts:ACC});toast('Đã tải bản sao lưu về máy.')},
+ async bkList(){try{const x=await api('backups',null,null,'shallow=true')||{};BK=Object.keys(x).sort().reverse();
+     const old=BK.slice(30);BK=BK.slice(0,30);old.forEach(d=>api('backups/'+d,'DELETE').catch(()=>{}));render()}catch(e){toast('Không tải được danh sách: '+e.message)}},
+ async bkGet(el,v){try{dl('huylong-saoluu-'+v+'.json',await api('backups/'+v))}catch(e){toast('Lỗi: '+e.message)}},
+ bkRestore(el,v){modal(`<div class="card-b stack"><h3>Khôi phục dữ liệu về ngày ${v.split('-').reverse().join('/')}?</h3><p class="small muted">Toàn bộ đơn, công nợ, đánh giá trên mọi máy quay về bản sao lưu ngày này. Đơn tạo sau thời điểm đó sẽ mất. Hệ thống tự tải bản hiện tại về máy trước khi khôi phục.</p><div class="row"><button class="btn danger" data-a="bkRestoreOk" data-v="${v}">Khôi phục</button><button class="btn" data-a="closeModal">Hủy</button></div></div>`)},
+ async bkRestoreOk(el,v){try{const b=await api('backups/'+v);if(!b||!b.state)throw new Error('Bản sao lưu trống');dl('huylong-truoc-khoi-phuc-'+TODAY()+'.json',{state:ROOT.state});
+     await api('state','PUT',b.state);S.orders=[];LASTO={};ROOT.state=b.state;applyRoot(ROOT);modal('');render();toast('Đã khôi phục dữ liệu ngày '+v.split('-').reverse().join('/'))}catch(e){toast('Khôi phục lỗi: '+e.message)}},
+ fbAllCopy(){const fb=Object.values(FBALL||{}).filter(isFb).sort((a,b)=>(a.at||0)-(b.at||0));copyText('Góp ý Huy Long Taxi\n'+fb.map((f,i)=>`${i+1}. ${f.who||''} [${f.scr}] ${f.mood?'('+f.mood+') ':''}${f.txt}`).join('\n'),'Đã sao chép góp ý.')},
 };
 /* ================== ĐIỀU HƯỚNG VAI TRÒ ================== */
 const ROLES=[['tong-dai','Tổng đài'],['chu-hang','Chủ hãng'],['tai-xe','Tài xế'],['khach-hang','Khách hàng'],['quan-tri','Quản trị']];
 let role='tong-dai';
 function route(){const h=location.hash.slice(1);const al=allowed();role=al.includes(h)?h:(al[0]||'tong-dai');render();window.scrollTo(0,0)}
-function whoChip(){const w=$('#who');if(!w)return;w.innerHTML=ONLINE&&ME?`<i class="net ${NET.live?'on':'off'}" id="net"></i><span>${esc(ME.name)}</span><button data-a="logout">Đăng xuất</button>`:''}
-function render(){
+function whoChip(){const w=$('#who');if(!w)return;w.innerHTML=ONLINE&&ME?`<i class="net ${NET.live?'on':'off'}" id="net"></i><span id="netq" class="netq" hidden></span><span>${esc(ME.name)}</span><button data-a="logout">Đăng xuất</button>`:''}
+function render(){setTimeout(checkAlerts,0);
   whoChip();{const f=$('#fb-btn');if(f)f.hidden=ONLINE&&!ME}
   if(ONLINE&&!ME){$('#roles').innerHTML='';$('#main').innerHTML=vLogin();return}
   const al=allowed();if(!al.includes(role))role=al[0];
@@ -973,7 +1197,7 @@ function after(){initMaps();document.querySelectorAll('canvas[data-qr]').forEach
   document.querySelectorAll('[data-count]').forEach(el=>{const end=+el.dataset.count;const f=FMT[el.dataset.fmt||'int'];const t0=performance.now();
     const step=now=>{const k=Math.min(1,(now-t0)/750);const e=1-Math.pow(1-k,3);el.textContent=f(end*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)})}
 /* ================== TỔNG ĐÀI ================== */
-function blankForm(src){return {kind:'khach',recv:'',recvPhone:'',item:'',fee:'',cod:'',name:'',phone:'',dir:'EK-BMT',time:'',seats:1,pickup:'Chợ Ea Kar',drop:'Ngã Sáu BMT',note:'',luggage:false,source:src||'Hotline'}}
+function blankForm(src){return {kind:'khach',recv:'',recvPhone:'',item:'',fee:'',cod:'',name:'',phone:'',dir:'EK-BMT',time:'',seats:1,pickup:'Chợ Ea Kar',drop:'Ngã Sáu BMT',note:'',luggage:false,source:src||'Hotline',date:TODAY()}}
 
 /* ===== Cần gọi lại: gom cuộc gọi nhỡ cùng số (mô phỏng nhật ký cuộc gọi Android) ===== */
 const MISSED_POOL=[['0978 221 506'],['0369 845 120'],['0912 784 033'],['0356 902 418'],['0935 640 117'],['0868 117 295'],['0398 450 662']];
@@ -1053,16 +1277,16 @@ function vApply(){const {f,got}=parseVoice(S.vText||'');const keys=Object.keys(g
   setTimeout(()=>{const e=$('#f-name');if(e)e.scrollIntoView({behavior:'smooth',block:'center'})},60)}
 S.form=blankForm();
 function vDispatch(){
-  const pend=S.orders.filter(o=>o.status==='Chờ gán');
-  const by=k=>S.orders.filter(o=>o.source===k).length;
-  const ch=[{l:'Hotline',v:by('Hotline')+29,c:'var(--info)'},{l:'Zalo',v:by('Zalo gọi')+by('Zalo nhắn')+7,c:'var(--accent)'},{l:'App',v:by('App')+2,c:'var(--brand)'}];
+  const pend=S.orders.filter(o=>o.status==='Chờ gán').sort((a,b)=>(a.date||'').localeCompare(b.date||'')||a.time.localeCompare(b.time));
+  const tdy=S.orders.filter(o=>(o.date||TODAY())===TODAY()&&o.status!=='Đã hủy');const by=k=>tdy.filter(o=>o.source===k).length;
+  const ch=[{l:'Hotline',v:by('Hotline'),c:'var(--info)'},{l:'Zalo',v:by('Zalo gọi')+by('Zalo nhắn'),c:'var(--accent)'},{l:'App',v:by('App'),c:'var(--brand)'},{l:'Dọc đường',v:by('Dọc đường'),c:'var(--muted)'}];
   const today=ch.reduce((a,x)=>a+x.v,0);
   const cnt=s=>S.cars.filter(c=>c.status===s).length;
   const freeRun=S.cars.filter(c=>c.status==='Đang chạy').reduce((a,c)=>a+free(c),0);
   return `
-  <div class="sec-title"><div><h2>Bàn tổng đài</h2><div class="muted small">${esc(S.tenant.name)} · Hotline ${S.tenant.hotline} · Zalo ${S.tenant.zalo} · Thứ Bảy 14/11/2026</div></div>
+  <div class="sec-title"><div><h2>Bàn tổng đài</h2><div class="muted small">${esc(S.tenant.name)} · Hotline ${S.tenant.hotline} · Zalo ${S.tenant.zalo} · ${longDate(TODAY())}</div></div>
    <button class="btn primary lg" data-a="incoming">${ICON.phone} Mô phỏng cuộc gọi đến</button></div>
-  <div class="dwrap">${cbBanner()}
+  <div class="dwrap">${accBanner()}${cbBanner()}
   <div class="kpis" style="margin-bottom:16px">
    <div class="kpi"><div class="l">Đơn hôm nay</div><div class="v">${today}</div>${stackBar(ch)}${legend(ch)}</div>
    <div class="kpi"><div class="l">Chờ gán xe</div><div class="v" style="color:${pend.length?'var(--warn)':'var(--ok)'}">${pend.length}</div><div class="row" style="gap:5px;margin-top:6px">${pend.map((o,i)=>`<span title="${esc(o.name)}">${srcIcon(o.source)}</span>`).join('')||'<span class="small muted">Không còn đơn chờ</span>'}</div></div>
@@ -1079,7 +1303,8 @@ function vDispatch(){
     <div class="card">
      <div class="card-h"><h3>Đơn chờ gán xe (${pend.length})</h3><div class="map-legend"><span><i class="dot" style="background:var(--bad)"></i>Đón</span><span><i class="dot" style="background:var(--fg);border-radius:2px"></i>Trả</span></div></div>
      <div>${pend.length?pend.map(o=>`<div class="order ${S.sel===o.id?'sel':''}" data-a="selOrder" data-v="${o.id}">
-       <div class="t"><span class="row" style="gap:8px">${o.kind==='hang'?'<span class="si" style="background:var(--warn)">📦</span>':srcIcon(o.source)}${esc(o.name)}</span><span class="mono">${o.time}</span></div>
+       <div class="t"><span class="row" style="gap:8px">${o.kind==='hang'?'<span class="si" style="background:var(--warn)">📦</span>':srcIcon(o.source)}${esc(o.name)}</span><span class="mono">${(o.date||TODAY())!==TODAY()?`<span class="pill ${(o.date||'')<TODAY()?'bad':'info'}">${dayLbl(o.date)}</span> `:''}${o.time}</span></div>
+       ${o.rejAt?`<div class="small"><span class="pill bad">${esc(o.rejBy||'Tài xế')} đã từ chối · cần gán xe khác</span></div>`:''}
        ${o.kind==='hang'?`<div class="small"><b>Gửi hàng:</b> ${esc(o.item)} → ${esc(o.recv)} ${o.recvPhone}</div>`:''}
        ${miniRoute(o)}
        <div class="row between small"><span class="muted">${esc(short(o.pickup))} → ${esc(short(o.drop))}</span>${seatsGlyph(o.seats,'new')}</div>
@@ -1114,6 +1339,7 @@ function formHTML(){
    <label class="f">SĐT người nhận<input class="inp mono" data-f="recvPhone" value="${esc(f.recvPhone)}" placeholder="09xx xxx xxx"></label>
    <label class="f full">Hàng gì<input class="inp" data-f="item" value="${esc(f.item)}" placeholder="VD: 2 bao cà phê 50 kg, 1 thùng trái cây"></label>
    <label class="f">Chiều đi<select id="f-dir" class="inp${ai('dir')}" data-f="dir">${Object.entries(DIRS).map(([k,v])=>`<option value="${k}" ${f.dir===k?'selected':''}>${v}</option>`).join('')}</select></label>
+   <label class="f">Ngày<input type="date" class="inp" data-f="date" value="${esc(f.date||TODAY())}" min="${TODAY()}"></label>
    <label class="f">Giờ nhận hàng<input id="f-time" class="inp mono${ai('time')}" data-f="time" value="${esc(f.time)}" placeholder="09:30"></label>
    <label class="f">Nhận hàng ở<select id="f-pickup" class="inp${ai('pickup')}" data-f="pickup">${opts(f.pickup)}</select></label>
    <label class="f">Giao tới<select id="f-drop" class="inp${ai('drop')}" data-f="drop">${opts(f.drop)}</select></label>
@@ -1127,6 +1353,7 @@ function formHTML(){
    <label class="f">Tên khách<input id="f-name" class="inp${ai('name')}" data-f="name" value="${esc(f.name)}" placeholder="VD: Chị Lan"></label>
    <label class="f">Số điện thoại<input id="f-phone" class="inp mono${ai('phone')}" data-f="phone" value="${esc(f.phone)}" placeholder="09xx xxx xxx"></label>
    <label class="f">Chiều đi<select id="f-dir" class="inp${ai('dir')}" data-f="dir">${Object.entries(DIRS).map(([k,v])=>`<option value="${k}" ${f.dir===k?'selected':''}>${v}</option>`).join('')}</select></label>
+   <label class="f">Ngày<input type="date" class="inp" data-f="date" value="${esc(f.date||TODAY())}" min="${TODAY()}"></label>
    <label class="f">Giờ đón<input id="f-time" class="inp mono${ai('time')}" data-f="time" value="${esc(f.time)}" placeholder="09:30"></label>
    <label class="f">Điểm đón<select id="f-pickup" class="inp${ai('pickup')}" data-f="pickup">${opts(f.pickup)}</select></label>
    <label class="f">Điểm trả<select id="f-drop" class="inp${ai('drop')}" data-f="drop">${opts(f.drop)}</select></label>
@@ -1155,7 +1382,8 @@ function dTabBody(){
 }
 function suggestFor(o){
   return S.cars.map(c=>{const d=drv(c.driver);const pt=PT(o.pickup);let ok=true,why='',eta=0,score=0;
-    if(c.status==='Nghỉ'){ok=false;why='Xe đang nghỉ'}
+    if(arr(o.rej).includes(c.id)){ok=false;why='Tài xế đã từ chối đơn này'}
+    else if(c.status==='Nghỉ'){ok=false;why='Xe đang nghỉ'}
     else if(c.dir!==o.dir){ok=false;why='Ngược chiều'}
     else if(free(c)<o.seats){ok=false;why=`Chỉ còn ${free(c)} ghế`}
     else if(c.status==='Đang chạy'&&((o.dir==='EK-BMT'&&c.pos<pt-.005)||(o.dir==='BMT-EK'&&c.pos>pt+.005))){ok=false;why='Đã qua điểm đón'}
@@ -1226,14 +1454,14 @@ function parseZalo(txt){
 function createOrder(){
   const f=S.form;const H=f.kind==='hang';if(!f.phone||!f.time){toast(H?'Cần có SĐT người gửi và giờ nhận hàng.':'Cần có số điện thoại và giờ đón trước khi tạo đơn.');return}
   if(H&&(!f.recvPhone||!f.item)){toast('Đơn gửi hàng cần SĐT người nhận và mô tả hàng.');return}
-  const id='DH'+(S.seq++);S.orders.push(H?{id,kind:'hang',name:f.name||'Khách lẻ',phone:f.phone,recv:f.recv||'Người nhận',recvPhone:f.recvPhone,item:f.item,fee:+f.fee||PRICE.parcel,cod:+f.cod||0,seats:0,dir:f.dir,time:f.time,pickup:f.pickup,drop:f.drop,source:f.source||'Hotline',status:'Chờ gán',car:null,note:f.note,pay:'Người gửi trả'}
-   :{id,name:f.name||'Khách lẻ',phone:f.phone,seats:+f.seats||1,dir:f.dir,time:f.time,pickup:f.pickup,drop:f.drop,source:f.source,status:'Chờ gán',car:null,note:f.note,pay:'Tiền mặt',luggage:f.luggage});
+  const id=newId();const date=f.date||TODAY();S.orders.push(H?{id,date,kind:'hang',name:f.name||'Khách lẻ',phone:f.phone,recv:f.recv||'Người nhận',recvPhone:f.recvPhone,item:f.item,fee:+f.fee||PRICE.parcel,cod:+f.cod||0,seats:0,dir:f.dir,time:f.time,pickup:f.pickup,drop:f.drop,source:f.source||'Hotline',status:'Chờ gán',car:null,note:f.note,pay:'Người gửi trả'}
+   :{id,date,name:f.name||'Khách lẻ',phone:f.phone,seats:+f.seats||1,dir:f.dir,time:f.time,pickup:f.pickup,drop:f.drop,source:f.source,status:'Chờ gán',car:null,note:f.note,pay:'Tiền mặt',luggage:f.luggage});
   cbDone(f.phone);S.vText='';
   S.sel=id;S.form=blankForm();S.aiFilled={};S.call={state:'idle',lines:[],step:0};clearInterval(callTimer);
   render();toast(`Đã tạo đơn ${id}. Chọn xe ở mục Gợi ý xe phù hợp.`);
 }
 function assign(cid){
-  const o=order(S.sel);const c=car(cid);o.status='Đã gán';o.car=cid;S.flash=cid;S.fresh=o.id;
+  const o=order(S.sel);const c=car(cid);o.status='Đã gán';o.car=cid;o.assignedAt=Date.now();delete o.acc;delete o.rejAt;S.flash=cid;S.fresh=o.id;
   const next=S.orders.find(x=>x.status==='Chờ gán');S.sel=next?next.id:null;render();
   o.notified='gan';notifyModal(o,'gan');
   setTimeout(()=>{S.flash=null;S.fresh=null;refreshMaps();document.querySelectorAll('.seat.pop').forEach(e=>e.classList.remove('pop'))},4000);
@@ -1243,43 +1471,45 @@ const LIVE=['Chờ gán','Đã gán'];
 function notifyMsgs(o,kind){const T=S.tenant;const c=car(o.car);const d=c?drv(c.driver):null;const H=o.kind==='hang';const out=[];
   const carLine=c?`Xe ${c.plate} (${c.model}), tài xế ${d.name} ${d.phone}`:'';
   if(kind==='huy'){out.push({to:(H?'Người gửi ':'Khách ')+o.name+' · '+o.phone,txt:`${APP} xác nhận đã HỦY đơn ${o.id} (${o.time}, ${o.pickup}).\nLý do: ${o.cancelWhy}.\nCần đặt lại, gọi ${T.hotline}.`});
-    if(c)out.push({to:'Tài xế '+d.name+' (app tài xế)',txt:`Đơn ${o.id} của ${o.name} lúc ${o.time} đã hủy. Không cần ghé ${o.pickup}.`});return out}
+    if(c)out.push({to:'Tài xế '+d.name+' · '+d.phone,ph:d.phone,txt:`Đơn ${o.id} của ${o.name} lúc ${o.time} đã hủy. Không cần ghé ${o.pickup}.`});return out}
   const pre=kind==='doi'?`${APP} CẬP NHẬT đơn ${o.id}:`:`${APP} xác nhận đơn ${o.id}:`;
   if(H){out.push({to:'Người gửi '+o.name+' · '+o.phone,txt:`${pre}\nGửi hàng: ${o.item}\n${carLine}\nNhận hàng ${o.time} tại ${o.pickup}, giao tới ${o.drop}.\nCước ${money(priceOf(o))}${o.cod?' · thu hộ '+money(o.cod):''}.\nHotline ${T.hotline}`});
     out.push({to:'Người nhận '+o.recv+' · '+o.recvPhone,txt:`${APP}: anh/chị có hàng gửi từ ${o.name} (${o.phone}): ${o.item}.\n${carLine}\nGiao tới ${o.drop}, tài xế sẽ gọi trước khi đến.${o.cod?'\nThu hộ: '+money(o.cod)+'.':''}\nHotline ${T.hotline}`})}
   else out.push({to:'Khách '+o.name+' · '+o.phone,txt:`${pre}\n${carLine}\nĐón ${o.time} tại ${o.pickup} → ${o.drop}\n${o.seats} ghế · ${money(priceOf(o))} · ${o.pay}\nTài xế sẽ gọi trước khi đến khoảng 10 phút. Hotline ${T.hotline}`});
-  if(kind==='doi'&&c)out.push({to:'Tài xế '+d.name+' (app tài xế)',txt:`Đơn ${o.id} của ${o.name}: đón ${o.time} tại ${o.pickup}.`});
+  if(c)out.push({to:'Tài xế '+d.name+' · '+d.phone,ph:d.phone,txt:`${kind==='doi'?'CẬP NHẬT':'ĐƠN MỚI'} ${o.id} · ${dayLbl(o.date)} ${o.time}\n${H?'Gửi hàng: '+o.item+' → '+o.recv+' '+o.recvPhone:o.name+' '+o.phone+' · '+o.seats+' ghế'}\nĐón ${o.pickup} → ${o.drop}${o.note?'\nGhi chú: '+o.note:''}\nMở app Huy Long Taxi bấm NHẬN đơn.`});
   return out}
 function notifyModal(o,kind){const ms=notifyMsgs(o,kind);S.lastMsgs=ms;
   const t={gan:'Đã gán xe · tin gửi đi',doi:'Đã đổi đơn · tin gửi đi',huy:'Đã hủy đơn · tin gửi đi'}[kind];
   modal(`<div class="card-h"><h3>${t}</h3><button class="btn sm" data-a="closeModal">Đóng</button></div><div class="card-b stack">
-   ${ms.map((m,i)=>`<div class="msg-out"><div class="small muted">${ICON.zalo} Gửi ${esc(m.to)}</div><pre>${esc(m.txt)}</pre><button class="btn sm" data-a="msgCopy" data-v="${i}">Sao chép gửi Zalo</button></div>`).join('')}
+   ${ms.map((m,i)=>`<div class="msg-out"><div class="small muted">${ICON.zalo} Gửi ${esc(m.to)}</div><pre>${esc(m.txt)}</pre><div class="row" style="gap:6px"><button class="btn sm" data-a="msgCopy" data-v="${i}">Sao chép</button>${m.ph||/· (0[\d ]+)/.test(m.to)?`<a class="btn sm" href="https://zalo.me/${phoneU(m.ph||m.to.split('·').pop())}" target="_blank" rel="noopener">Mở Zalo</a>`:''}</div></div>`).join('')}
    <div class="small muted">Bản thật: tin tự gửi qua Zalo OA hoặc SMS ngay khi bấm, tổng đài không cần làm gì thêm. Bản demo hiện nội dung để xem trước.</div></div>`)}
 function editModal(id){const o=order(id);const H=o.kind==='hang';
   const cars=S.cars.filter(c=>c.status!=='Nghỉ'&&(c.id===o.car||free(c)>=o.seats));
   modal(`<div class="card-h"><h3>${H?'📦 ':''}Đơn ${o.id} · ${esc(o.name)}</h3><button class="btn sm" data-a="closeModal">Đóng</button></div><div class="card-b stack">
    <div class="small muted">${H?esc(o.item)+' · giao '+esc(o.recv):o.seats+' ghế'} · ${esc(short(o.pickup))} → ${esc(short(o.drop))} · ${o.status}</div>
-   <div class="fgrid"><label class="f">${H?'Giờ nhận hàng':'Giờ đón'}<input id="e-time" class="inp mono" value="${esc(o.time)}"></label>
+   <div class="fgrid"><label class="f">Ngày<input id="e-date" type="date" class="inp" value="${esc(o.date||TODAY())}"></label><label class="f">${H?'Giờ nhận hàng':'Giờ đón'}<input id="e-time" class="inp mono" value="${esc(o.time)}"></label>
     <label class="f">Xe<select id="e-car" class="inp"><option value="">Chưa gán xe</option>${cars.map(c=>`<option value="${c.id}" ${c.id===o.car?'selected':''}>${c.plate} · ${esc(drv(c.driver).name)} · trống ${free(c)+(c.id===o.car?o.seats:0)}</option>`).join('')}</select></label>
     <label class="f full">Điểm đón<select id="e-pickup" class="inp">${PLACES.map(p=>`<option ${p.n===o.pickup?'selected':''}>${esc(p.n)}</option>`).join('')}</select></label></div>
    <button class="btn primary" data-a="saveEdit" data-v="${o.id}">Lưu thay đổi và báo khách</button>
    <div class="hr"></div>
    <label class="f">Lý do hủy<select id="e-why" class="inp">${['Khách báo hủy','Khách không nghe máy','Khách đổi sang ngày khác','Nhà xe hết chỗ','Đặt trùng đơn'].map(x=>`<option>${x}</option>`).join('')}</select></label>
    <button class="btn danger" data-a="cancelOrder" data-v="${o.id}">Hủy đơn</button></div>`)}
-function liveCard(){const live=S.orders.filter(o=>LIVE.includes(o.status)).sort((a,b)=>a.time.localeCompare(b.time));const dead=S.orders.filter(o=>o.status==='Đã hủy').slice(-3).reverse();
+const NEEDACC=o=>o.status==='Đã gán'&&o.assignedAt&&!o.acc;
+const lateMin=o=>Math.floor((Date.now()-o.assignedAt)/60000);
+function accPill(o){if(o.status!=='Đã gán')return '';if(o.acc)return '<span class="pill ok">Tài xế đã nhận</span>';if(!o.assignedAt)return '';const m=lateMin(o);
+  return m>=2?`<span class="pill bad">Tài xế chưa nhận · ${m} phút</span>`:'<span class="pill warn">Chờ tài xế nhận</span>'}
+function accBanner(){const late=S.orders.filter(o=>NEEDACC(o)&&lateMin(o)>=2);const rej=S.orders.filter(o=>o.status==='Chờ gán'&&o.rejAt&&Date.now()-o.rejAt<30*60000);if(!late.length&&!rej.length)return '';
+  return `<div class="card card-b stack" style="margin-bottom:14px;border-color:var(--bad);background:var(--bad-soft,#fef2f2)">${late.map(o=>{const c=car(o.car);const d=c&&drv(c.driver);return `<div class="row between" style="gap:8px"><span>⚠ <b>${c?c.plate:''}</b> ${d?esc(d.name):''} chưa nhận đơn <b>${esc(o.name)}</b> ${o.time} (${lateMin(o)} phút)</span><span class="row" style="gap:6px">${d?`<a class="btn sm" href="tel:${phoneU(d.phone)}">Gọi tài xế</a><a class="btn sm" href="https://zalo.me/${phoneU(d.phone)}" target="_blank" rel="noopener">Zalo</a>`:''}<button class="btn sm primary" data-a="editOrder" data-v="${o.id}">Gán xe khác</button></span></div>`}).join('')}
+   ${rej.map(o=>`<div class="row between" style="gap:8px"><span>✋ ${esc(o.rejBy||'Tài xế')} từ chối đơn <b>${esc(o.name)}</b> ${o.time}</span><button class="btn sm primary" data-a="selOrder" data-v="${o.id}">Gán xe khác</button></div>`).join('')}</div>`}
+function liveCard(){const live=S.orders.filter(o=>LIVE.includes(o.status)).sort((a,b)=>(a.date||'').localeCompare(b.date||'')||a.time.localeCompare(b.time));const dead=S.orders.filter(o=>o.status==='Đã hủy').slice(-3).reverse();
   return `<div class="card"><div class="card-h"><h3>Đổi giờ, chuyển xe, hủy đơn</h3><span class="small muted">${live.length} đơn chưa đón</span></div><div>
    ${live.map(o=>{const c=car(o.car);return `<div class="order live-row"><div class="t"><span class="row" style="gap:8px">${o.kind==='hang'?'<span class="si" style="background:var(--warn)">📦</span>':srcIcon(o.source)}${esc(o.name)}</span><span class="mono">${o.time}</span></div>
-    <div class="row between small"><span>${c?`<span class="plate">${c.plate}</span>`:'<span class="pill warn">Chờ gán</span>'} ${o.notified?'<span class="pill ok">Đã báo khách</span>':''}</span><button class="btn sm" data-a="editOrder" data-v="${o.id}">Đổi / Hủy</button></div></div>`}).join('')||'<div class="empty">Không có đơn nào chưa đón.</div>'}
+    <div class="row between small"><span>${(o.date||TODAY())!==TODAY()?`<span class="pill info">${dayLbl(o.date)}</span> `:''}${c?`<span class="plate">${c.plate}</span>`:'<span class="pill warn">Chờ gán</span>'} ${accPill(o)} ${o.notified?'<span class="pill ok">Đã báo khách</span>':''}</span><button class="btn sm" data-a="editOrder" data-v="${o.id}">Đổi / Hủy</button></div></div>`}).join('')||'<div class="empty">Không có đơn nào chưa đón.</div>'}
    ${dead.map(o=>`<div class="order" style="opacity:.6"><div class="t"><span>${esc(o.name)} · <s>${o.time}</s></span><span class="pill bad">Đã hủy</span></div><div class="small muted">${esc(o.cancelWhy||'')}</div></div>`).join('')}</div></div>`}
 /* ================== CHỦ HÃNG ================== */
 let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-function series(period){seed=period==='day'?3:period==='week'?7:31;
-  if(period==='day'){const hrs=[];for(let h=5;h<=20;h++){const peak=(h>=6&&h<=8)?1.9:(h>=15&&h<=17)?1.7:(h===12||h===13)?1.1:.55;hrs.push({l:h+'h',v:Math.round((380+rnd()*220)*peak)*1000})}return hrs}
-  if(period==='week') return ['T2','T3','T4','T5','T6','T7','CN'].map((l,i)=>({l,v:Math.round((4.6+rnd()*1.6+(i===4||i===6?1.8:0))*1e6)}));
-  return Array.from({length:30},(_,i)=>({l:String(i+1),v:Math.round((4.3+rnd()*1.9+((i%7===4||i%7===6)?1.6:0))*1e6)}));
-}
 function barChart(data,{h=190,fmt=mil,hl,col='var(--accent)'}={}){
-  const W=640,pad=40,bw=(W-pad-8)/data.length,max=Math.max(...data.map(d=>d.v))*1.12;
+  const W=640,pad=40,bw=(W-pad-8)/data.length,max=Math.max(1,...data.map(d=>d.v))*1.12;
   let s=`<svg class="chart bars" viewBox="0 0 ${W} ${h+26}">`;
   for(let i=0;i<=3;i++){const y=8+(h-8)*(i/3);const val=max*(1-i/3);s+=`<line x1="${pad}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)" stroke-dasharray="${i===3?'0':'3 4'}"/><text x="${pad-6}" y="${y+4}" font-size="10" text-anchor="end" fill="var(--muted)">${fmt(val)}</text>`}
   const top=[...data].sort((a,b)=>b.v-a.v).slice(0,hl||0).map(d=>d.l);
@@ -1294,33 +1524,45 @@ function vOwner(){
   const body={overview:oOverview,map:oMap,cars:oCars,drivers:oDrivers,price:oPrice,debt:oDebt,invoice:oInvoice,rank:oRank,reviews:oReviews,info:oInfo}[S.ownerTab]();
   return `<div class="owner"><nav class="side">${tabs.map(([k,l])=>`<button class="${S.ownerTab===k?'on':''}" data-a="oTab" data-v="${k}">${l}${k==='reviews'&&low?`<span class="badge">${low}</span>`:''}${k==='cars'&&S.cars.some(c=>daysTo(c.dk)<=30||daysTo(c.bh)<=30)?'<span class="badge">!</span>':''}</button>`).join('')}</nav><section style="min-width:0">${body}</section></div>`;
 }
+/* Thống kê thật: tính từ đơn đã lưu (bỏ đơn hủy và khách vắng) */
+const okO=o=>o.status!=='Đã hủy'&&o.status!=='Vắng';
+function pRange(p,back){const T=TODAY();if(p==='day'){const d=addD(T,-back);return [d,d]}if(p==='week'){const e=addD(T,-7*back);return [addD(e,-6),e]}
+  const [y,m]=T.split('-').map(Number);const dt=new Date(Date.UTC(y,m-1-back,1));const a=dt.toISOString().slice(0,10);const e=new Date(Date.UTC(y,m-back,0)).toISOString().slice(0,10);return [a,back?e:T]}
+const inR=(o,[a,b])=>{const d=o.date||TODAY();return d>=a&&d<=b};
+function series(p){const os=S.orders.filter(okO);const r=pRange(p,0);const sum=f=>os.filter(f).reduce((a,o)=>a+priceOf(o),0);
+  if(p==='day'){const out=[];for(let h=5;h<=21;h++)out.push({l:h+'h',v:sum(o=>inR(o,r)&&parseInt(o.time,10)===h)});return out}
+  const out=[];for(let d=r[0];d<=r[1];d=addD(d,1))out.push({l:p==='week'?WD[new Date(d+'T00:00:00Z').getUTCDay()].replace('Thứ ','T').replace('Hai','2').replace('Ba','3').replace('Tư','4').replace('Năm','5').replace('Sáu','6').replace('Bảy','7').replace('Chủ nhật','CN'):String(+d.slice(8)),v:sum(o=>(o.date||TODAY())===d)});return out}
+function stat(p,back){const r=pRange(p,back);const all=S.orders.filter(o=>inR(o,r));const ok=all.filter(okO);
+  return {rev:ok.reduce((a,o)=>a+priceOf(o),0),n:ok.length,pax:ok.filter(o=>o.kind!=='hang').reduce((a,o)=>a+(+o.seats||0),0),parcel:ok.filter(o=>o.kind==='hang').length,bad:all.length-ok.length,all:all.length,ok}}
+function delta(a,b,prev){if(!b)return `<div class="d muted">${a?'Chưa có số kỳ trước':'Chưa có dữ liệu'}</div>`;const x=(a-b)/b*100;return `<div class="d ${x>=0?'up':'down'}">${x>=0?'▲':'▼'} ${Math.abs(x).toLocaleString('vi-VN',{maximumFractionDigits:1})}% <span class="muted">${prev}</span></div>`}
 function oOverview(){
-  const p=S.period;const data=series(p);const rev=data.reduce((a,d)=>a+d.v,0);
-  const ordersN=Math.round(rev/122000);const pax=Math.round(ordersN*1.38);const profit=rev*.37;const fill={day:76,week:72,month:69}[p];
-  const prev={day:'so với hôm qua',week:'so với tuần trước',month:'so với tháng trước'}[p];
-  const sv=data.map(d=>d.v);const sv2=sv.map((v,i)=>v*(.9+((i*7)%5)/20));
-  const ch=[{l:'Hotline',v:78,u:'%',c:'var(--info)'},{l:'Zalo gọi',v:9,u:'%',c:'var(--accent)'},{l:'Zalo nhắn',v:8,u:'%',c:'var(--mark)'},{l:'App',v:5,u:'%',c:'var(--brand)'}];
-  const share=[['c1',.21],['c2',.19],['c3',.18],['c4',.24],['c5',.13],['c6',.05]];
-  const rows=share.map(([id,sh],i)=>{const c=car(id);const r=rev*sh;const cost=r*(id==='c4'?.58:id==='c6'?.75:.6);return {c,r,cost,fl:[81,77,74,63,70,48][i]}});const mx=Math.max(...rows.map(x=>x.r));
-  return `<div class="sec-title"><div><h2>Tổng quan kinh doanh</h2><div class="muted small">${esc(S.tenant.name)} · tuyến ${esc(S.tenant.route)}</div></div>
-   <div class="seg">${[['day','Hôm nay'],['week','Tuần này'],['month','Tháng 11']].map(([k,l])=>`<button class="${p===k?'on':''}" data-a="period" data-v="${k}">${l}</button>`).join('')}</div></div>
+  const p=S.period;const data=series(p);const A=stat(p,0),B=stat(p,1);
+  const prev={day:'so với hôm qua',week:'so với 7 ngày trước',month:'so với tháng trước'}[p];
+  const sv=data.map(d=>d.v);
+  const src=k=>A.ok.filter(o=>o.source===k).length;
+  const ch=[{l:'Hotline',v:src('Hotline'),c:'var(--info)'},{l:'Zalo gọi',v:src('Zalo gọi'),c:'var(--accent)'},{l:'Zalo nhắn',v:src('Zalo nhắn'),c:'var(--mark)'},{l:'App',v:src('App'),c:'var(--brand)'},{l:'Dọc đường',v:src('Dọc đường'),c:'var(--muted)'}].filter(x=>x.v);
+  const top=ch.slice().sort((a,b)=>b.v-a.v)[0];
+  const rows=S.cars.map(c=>{const os=A.ok.filter(o=>o.car===c.id);return {c,r:os.reduce((a,o)=>a+priceOf(o),0),n:os.length,pax:os.reduce((a,o)=>a+(+o.seats||0),0)}}).sort((a,b)=>b.r-a.r);const mx=Math.max(1,...rows.map(x=>x.r));
+  const empty=!A.all;
+  return `<div class="sec-title"><div><h2>Tổng quan kinh doanh</h2><div class="muted small">${esc(S.tenant.name)} · tuyến ${esc(S.tenant.route)} · số liệu thật từ đơn trong app</div></div>
+   <div class="seg">${[['day','Hôm nay'],['week','7 ngày'],['month','Tháng '+(+TODAY().slice(5,7))]].map(([k,l])=>`<button class="${p===k?'on':''}" data-a="period" data-v="${k}">${l}</button>`).join('')}</div></div>
+  ${empty?'<div class="card card-b" style="margin-bottom:16px"><p class="muted" style="margin:0">Chưa có đơn nào trong khoảng thời gian này. Số liệu sẽ tự hiện khi tổng đài, tài xế và khách bắt đầu tạo đơn.</p></div>':''}
   <div class="kpis" style="margin-bottom:16px">
-   <div class="kpi"><div class="l">Doanh thu</div><div class="v" data-count="${rev}" data-fmt="mil">${mil(rev)}</div><div class="d up">▲ 8,4% <span class="muted">${prev}</span></div>${spark(sv)}</div>
-   <div class="kpi"><div class="l">Số đơn</div><div class="v" data-count="${ordersN}">${ordersN.toLocaleString('vi-VN')}</div><div class="d up">▲ 5,1% <span class="muted">${prev}</span></div>${spark(sv2,'var(--info)')}</div>
-   <div class="kpi"><div class="l">Lượt khách</div><div class="v" data-count="${pax}">${pax.toLocaleString('vi-VN')}</div><div class="d muted">1,38 khách mỗi đơn</div>${spark(sv2.map(v=>v*1.38),'var(--info)')}</div>
-   <div class="kpi"><div class="l">Lãi gộp</div><div class="v" data-count="${profit}" data-fmt="mil">${mil(profit)}</div><div class="d muted">Biên lãi 37%</div>${spark(sv.map(v=>v*.37),'var(--ok)')}</div>
-   <div class="kpi"><div class="l">Tỷ lệ lấp ghế</div><div class="row" style="gap:10px;margin-top:4px">${ring(fill,62)}<div class="d down">▼ 2 điểm<br><span class="muted">${prev}</span></div></div></div>
+   <div class="kpi"><div class="l">Doanh thu</div><div class="v" data-count="${A.rev}" data-fmt="mil">${mil(A.rev)}</div>${delta(A.rev,B.rev,prev)}${sv.length>1?spark(sv):''}</div>
+   <div class="kpi"><div class="l">Số đơn</div><div class="v" data-count="${A.n}">${A.n.toLocaleString('vi-VN')}</div>${delta(A.n,B.n,prev)}</div>
+   <div class="kpi"><div class="l">Lượt khách</div><div class="v" data-count="${A.pax}">${A.pax.toLocaleString('vi-VN')}</div><div class="d muted">${A.n-A.parcel?(A.pax/(A.n-A.parcel)).toLocaleString('vi-VN',{maximumFractionDigits:2}):0} khách mỗi đơn</div></div>
+   <div class="kpi"><div class="l">Đơn gửi hàng</div><div class="v">${A.parcel}</div>${delta(A.parcel,B.parcel,prev)}</div>
+   <div class="kpi"><div class="l">Hủy / khách vắng</div><div class="v" style="color:${A.all&&A.bad/A.all>.1?'var(--bad)':'inherit'}">${A.bad}</div><div class="d muted">${A.all?Math.round(A.bad/A.all*100):0}% tổng số đơn</div></div>
   </div>
   <div class="cols2" style="margin-bottom:16px">
    <div class="card"><div class="card-h"><h3>Doanh thu ${p==='day'?'theo giờ':'theo ngày'}</h3><span class="small muted"><i class="dot" style="background:var(--mark)"></i>3 mốc cao nhất</span></div><div class="card-b">${barChart(data,{hl:3})}</div></div>
-   <div class="card"><div class="card-h"><h3>Khách đặt qua kênh nào</h3></div><div class="card-b row" style="gap:18px;justify-content:center">${donut(ch,{size:160,center:'78%',sub:'qua hotline'})}<div class="lg col">${legend(ch)}</div></div></div>
+   <div class="card"><div class="card-h"><h3>Khách đặt qua kênh nào</h3></div><div class="card-b row" style="gap:18px;justify-content:center">${ch.length?donut(ch,{size:160,center:Math.round(top.v/A.n*100)+'%',sub:'qua '+top.l.toLowerCase()})+`<div class="lg col">${legend(ch)}</div>`:'<div class="empty">Chưa có đơn</div>'}</div></div>
   </div>
   <div class="cols2">
-   <div class="card"><div class="card-h"><h3>Lãi theo xe</h3><div class="map-legend"><span><i class="dot" style="background:var(--line)"></i>Chi phí</span><span><i class="dot" style="background:var(--ok)"></i>Lãi</span></div></div><div class="card-b stack">
-   ${rows.map(x=>{const pf=x.r-x.cost;const weak=pf/x.r<.3;return `<div class="pr"><div class="row" style="gap:8px"><span class="plate">${x.c.plate}</span><span class="small muted">${esc(drv(x.c.driver).name)}</span><b class="num" style="margin-left:auto;color:${weak?'var(--warn)':'var(--ok)'}">+${mil(pf)}</b></div>
-     <div class="row" style="gap:10px;flex-wrap:nowrap"><div style="flex:1;min-width:0"><div class="pr-t hfill" style="width:${x.r/mx*100}%"><span style="flex:${x.cost};background:var(--line)"></span><span style="flex:${pf};background:${weak?'var(--warn)':'var(--ok)'}"></span></div></div>${ring(x.fl,34,x.fl<60?'var(--warn)':'var(--accent)')}</div></div>`}).join('')}
-   <div class="small muted">Thanh dài là doanh thu, vòng tròn là tỷ lệ lấp ghế. Xe 47H-678.90 lãi thấp vì nghỉ 3 ngày chờ đăng kiểm.</div></div></div>
-   <div class="card"><div class="card-h"><h3>Giờ cao điểm trong tuần</h3></div><div class="card-b">${heatmap()}<p class="small muted" style="margin:10px 0 0">Ô càng đậm càng nhiều đơn. Cao điểm 6h–8h và 15h–17h, đậm nhất thứ Sáu và Chủ nhật.</p></div></div>
+   <div class="card"><div class="card-h"><h3>Doanh thu theo xe</h3></div><div class="card-b stack">
+   ${rows.map(x=>`<div class="pr"><div class="row" style="gap:8px"><span class="plate">${x.c.plate}</span><span class="small muted">${esc((drv(x.c.driver)||{}).name||'')} · ${x.n} đơn · ${x.pax} khách</span><b class="num" style="margin-left:auto">${mil(x.r)}</b></div>${meter(x.r/mx*100)}</div>`).join('')}
+   <div class="small muted">Lãi từng xe sẽ tính khi nhập chi phí chuyến (xăng, cầu đường, lương). Phần này để đợt sau.</div></div></div>
+   <div class="card"><div class="card-h"><h3>Giờ cao điểm 4 tuần gần đây</h3></div><div class="card-b">${heatmap()}<p class="small muted" style="margin:10px 0 0">Ô càng đậm càng nhiều đơn. Dùng để xếp xe và tài xế trực đúng giờ.</p></div></div>
   </div>`;
 }
 function oMap(){const run=S.cars.filter(c=>c.status!=='Nghỉ');
@@ -1356,7 +1598,7 @@ function debtRows(){return S.drivers.map(d=>{const gross=d.rev*1e6;let share;
   if(d.model.startsWith('Xe góp')) share=gross*(d.id==='d5'?.18:.15);else if(d.model.startsWith('Khoán')) share=(d.id==='d3'?450000:400000)*26;else share=gross;
   const st=S.debts[d.id];const owe=Math.max(0,(d.model.startsWith('Làm thuê')?gross*.12:share)-st.paid);return {d,gross,share,st,owe}})}
 function oDebt(){const rows=debtRows();const owe=rows.reduce((a,r)=>a+r.owe,0);const paid=rows.reduce((a,r)=>a+r.st.paid,0);
-  return `<div class="sec-title"><div><h2>Đối soát công nợ tài xế</h2><div class="small muted">Tháng 11/2026 · tính đến 14/11</div></div></div>
+  return `<div class="sec-title"><div><h2>Đối soát công nợ tài xế</h2><div class="small muted">Tháng ${TODAY().slice(5,7)}/${TODAY().slice(0,4)} · tính đến ${dm(TODAY())}</div></div></div>
   <div class="cols2"><div class="card"><div class="card-h"><h3>Từng tài xế</h3><div class="map-legend"><span><i class="dot" style="background:var(--ok)"></i>Đã nộp</span><span><i class="dot" style="background:var(--warn)"></i>Còn nợ</span></div></div><div class="card-b stack">
   ${rows.map(r=>{const tot=r.st.paid+r.owe||1;return `<div class="dr"><div class="row" style="gap:10px;flex-wrap:nowrap">${avatar(r.d,34)}<div style="min-width:0;flex:1"><div class="row between"><b>${esc(r.d.name)}</b><span class="num small">${r.owe>0?`<b style="color:var(--warn)">còn ${money(r.owe)}</b>`:'<b style="color:var(--ok)">Đã đủ</b>'}</span></div>
    <div class="stk" style="margin:6px 0 2px"><span class="hfill" style="flex:${r.st.paid};background:var(--ok)"></span><span class="hfill" style="flex:${r.owe};background:var(--warn)"></span></div><div class="small muted">${r.d.model}${r.st.confirmed?'':' · <b style="color:var(--warn)">chờ xác nhận chuyển khoản</b>'}</div></div>
@@ -1371,7 +1613,7 @@ function invHTML(v){const vat=Math.round(v.amt/1.1*.1);return `<div class="card-
  <div class="invoice stack"><div class="row between"><b>${esc(S.tenant.name)}</b><span class="mono small">Số ${v.no}</span></div><div class="small muted">MST ${S.tenant.mst} · ${esc(S.tenant.addr)}</div>
  <div class="small"><span class="muted">Người mua:</span> ${esc(v.buyer)} · MST ${v.mst}</div>
  <table class="tbl"><tr><td>${esc(v.item)}</td><td class="r num">${money(v.amt-vat)}</td></tr><tr><td class="muted">Thuế GTGT 10%</td><td class="r num">${money(vat)}</td></tr><tr><td><b>Tổng thanh toán</b></td><td class="r num"><b>${money(v.amt)}</b></td></tr></table>
- <div class="small muted">Mã tra cứu: <span class="mono">HL${v.no}X7K</span> · Ký số ngày 14/11/2026 · bản mô phỏng</div></div></div>`}
+ <div class="small muted">Mã tra cứu: <span class="mono">HL${v.no}X7K</span> · Ký số ngày ${dm(TODAY())}/${TODAY().slice(0,4)} · bản mô phỏng</div></div></div>`}
 function oRank(){const r=rankList();
  return `<div class="sec-title"><div><h2>Xếp hạng tài xế · tháng 11</h2><div class="small muted">Điểm tính từ đánh giá khách, đúng giờ, tỷ lệ nhận chuyến, số lần bỏ chuyến và doanh thu</div></div></div>
  <div class="cols2"><div class="card"><div class="card-h"><h3>Chỉ số từng tài xế</h3></div><div class="card-b stack">
@@ -1408,7 +1650,7 @@ function vDriver(){
 }
 function drvTrip(){
   if(!S.drv.ready) return `<div class="empty" style="padding:40px 20px">Bạn đang tạm nghỉ, tổng đài sẽ không gán khách mới.<div style="margin-top:12px"><button class="btn primary" data-a="drvReady">Bật sẵn sàng</button></div></div>`;
-  const c=car(MYC());const mine=S.orders.filter(o=>o.car===MYC());const key=t=>c.dir==='EK-BMT'?-t:t;
+  const c=car(MYC());const T=TODAY();const all=S.orders.filter(o=>o.car===MYC()&&o.status!=='Đã hủy');const nw=all.filter(NEEDACC);const mine=all.filter(o=>(o.date||T)===T&&!NEEDACC(o));const later=all.filter(o=>(o.date||T)>T&&!NEEDACC(o));const key=t=>c.dir==='EK-BMT'?-t:t;
   const stops=[];mine.filter(o=>o.status==='Đã gán').forEach(o=>stops.push({k:'pick',o,t:PT(o.pickup)}));
   mine.filter(o=>o.status==='Đã gán'||o.status==='Đã đón').forEach(o=>stops.push({k:'drop',o,t:PT(o.drop)}));
   stops.sort((a,b)=>key(a.t)-key(b.t));
@@ -1425,22 +1667,29 @@ function drvTrip(){
       ${o.kind==='hang'?(s.k==='pick'?`<button class="btn sm primary" data-a="paxSt" data-v="${o.id}|Đã đón">Đã nhận hàng</button>`:`<button class="btn sm primary" data-a="parcelDone" data-v="${o.id}">Đã giao, chụp ảnh</button>`)
       :s.k==='pick'?`<button class="btn sm primary" data-a="paxSt" data-v="${o.id}|Đã đón">Đã đón</button><button class="btn sm danger" data-a="paxSt" data-v="${o.id}|Vắng">Vắng</button><button class="btn sm" data-a="savePin" data-v="${o.id}" title="Lưu điểm đón">${ICON.pin}</button>`:`<button class="btn sm primary" data-a="paxSt" data-v="${o.id}|Đã trả">Đã trả khách</button>`}</div>`}</div></div>`};
   const opts=PLACES.map(p=>`<option>${esc(p.n)}</option>`).join('');
+  const newCards=nw.map(o=>`<div class="card card-b stack new-job" style="padding:12px;gap:8px"><div class="row between"><b>🔔 Đơn mới ${o.kind==='hang'?'· 📦 gửi hàng':''}</b><span class="pill ${(o.date||T)===T?'warn':'info'}">${dayLbl(o.date)} ${o.time}</span></div>
+     <div><b>${esc(o.name)}</b> ${o.kind==='hang'?'· '+esc(o.item):seatsGlyph(o.seats,'new')+' '+o.seats+' ghế'}</div>
+     <div class="small">${esc(short(o.pickup))} → ${esc(short(o.drop))} · <b>${money(priceOf(o))}</b>${o.note?` · <span style="color:var(--warn)">${esc(o.note)}</span>`:''}</div>
+     <div class="row" style="gap:8px"><button class="btn primary lg" style="flex:2" data-a="drvAcc" data-v="${o.id}">Nhận</button><button class="btn lg" style="flex:1" data-a="drvRej" data-v="${o.id}">Từ chối</button></div></div>`).join('');
   return `<div style="padding:14px" class="stack">
+   ${alertBtn()}${newCards}
    <div class="card card-b stack" style="padding:12px;gap:10px"><div class="row between"><b>${DIRS[c.dir]}</b><span class="pill ok">Đang chạy</span></div>
     <div class="mr"><span class="mr-l">BMT</span><div class="mr-t">${stops.map(s=>`<i class="${s.k==='pick'?'mr-p':'mr-d'}" style="left:${s.t*100}%"></i>`).join('')}<i class="mr-car" data-carpos="${MYC()}" style="left:${c.pos*100}%">◀</i></div><span class="mr-l">EK</span></div>
     <div class="tiles3"><div><b class="num">${used(c)}/${c.seats}</b><span>ghế</span>${seatsGlyph(used(c),'on')}${seatsGlyph(free(c),'free')}</div><div><b class="num">${waitN}</b><span>chờ đón</span></div><div><b class="num">${onN}</b><span>trên xe</span></div></div></div>
    ${S.drv.addOpen?`<div class="card card-b stack" style="padding:12px"><b>Thêm khách dọc đường</b><div class="fgrid"><label class="f">SĐT (nếu có)<input id="add-phone" class="inp mono" placeholder="09xx"></label><label class="f">Số ghế<input id="add-seats" class="inp" type="number" value="1" min="1"></label><label class="f full">Trả ở đâu<select id="add-drop" class="inp">${opts}</select></label></div><div class="row"><button class="btn primary" data-a="addPax">Thêm lên xe</button><button class="btn" data-a="toggleAdd">Hủy</button></div></div>`
     :`<button class="btn block" data-a="toggleAdd">+1 khách dọc đường</button>`}
    <div class="small muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.05em">Lộ trình tiếp theo</div>
-   <div class="tline">${stops.map(node).join('')||'<div class="empty">Đã trả hết khách. Chuyến xong.</div>'}</div>
+   <div class="tline">${stops.map(node).join('')||'<div class="empty">Chưa có khách. Đơn mới tổng đài gán sẽ hiện ở trên kèm chuông báo.</div>'}</div>
+   ${later.length?`<div class="small muted">Đơn ngày sau: ${later.map(o=>`<span class="pill info">${dayLbl(o.date)} ${o.time} · ${esc(o.name)}</span>`).join(' ')}</div>`:''}
    ${done.length?`<div class="small muted" style="font-weight:700;text-transform:uppercase;letter-spacing:.05em">Đã xong</div><div class="row" style="gap:6px">${done.map(o=>`<span class="pill ${o.status==='Vắng'?'bad':'ok'}">${esc(o.name)} · ${o.status}</span>`).join('')}</div>`:''}
   </div>`;
 }
-function drvToday(){const mine=S.orders.filter(o=>o.car===MYC()&&o.status==='Đã trả');const rev=S.drv.earlier+mine.reduce((a,o)=>a+priceOf(o),0);return {rev,trips:2+(mine.length?1:0),pax:9+mine.length,due:Math.round(rev*.15)}}
+function drvDay(d){return S.orders.filter(o=>o.car===MYC()&&o.status==='Đã trả'&&(o.date||TODAY())===d)}
+function drvToday(){const mine=drvDay(TODAY());const rev=mine.reduce((a,o)=>a+priceOf(o),0);return {rev,trips:mine.length,pax:mine.reduce((a,o)=>a+(+o.seats||0),0),due:Math.round(rev*.15)}}
 function drvMoney(){const t=drvToday();const D=S.drv;const mine=t.rev-t.due;
-  const wk=[['T2',2120000],['T3',2610000],['T4',1980000],['T5',2340000],['T6',2890000],['T7',t.rev]].map(([l,v])=>({l,v}));
+  const wk=[5,4,3,2,1,0].map(i=>{const d=addD(TODAY(),-i);return {l:dm(d),v:drvDay(d).reduce((a,o)=>a+priceOf(o),0)}});
   return `<div style="padding:14px" class="stack">
-   <div class="card card-b stack" style="align-items:center"><div class="small muted">Hôm nay 14/11 · xe góp, nộp 15%</div>
+   <div class="card card-b stack" style="align-items:center"><div class="small muted">Hôm nay ${dm(TODAY())} · xe góp, nộp 15%</div>
     ${donut([{l:'Của bạn',v:mine,c:'var(--accent)',txt:money(mine)},{l:'Nộp nhà xe',v:t.due,c:'var(--mark)',txt:money(t.due)}],{size:150,center:mil(mine),sub:'thu nhập của bạn'})}
     ${legend([{l:'Của bạn',v:mine,c:'var(--accent)',txt:money(mine)},{l:'Nộp nhà xe',v:t.due,c:'var(--mark)',txt:money(t.due)}])}
     <div class="small muted">Khách trả ${money(t.rev)} · ${t.pax} khách</div></div>
@@ -1472,7 +1721,7 @@ function vCustomer(){const C=S.cust;if(C.orderId&&(!order(C.orderId)||order(C.or
 function custBook(){const C=S.cust;const opts=v=>PLACES.map(p=>`<option ${p.n===v?'selected':''}>${esc(p.n)}</option>`).join('');const pr=priceOf(custOrderObj());
   return `<div style="padding:14px" class="stack">
    <div class="seg" style="width:100%">${Object.entries(DIRS).map(([k,v])=>`<button style="flex:1" class="${C.dir===k?'on':''}" data-a="cDir" data-v="${k}">${v}</button>`).join('')}</div>
-   <div class="seg" style="width:100%">${['Hôm nay','Ngày mai'].map(v=>`<button style="flex:1" class="${C.day===v?'on':''}" data-a="cDay" data-v="${v}">${v} ${v==='Hôm nay'?'14/11':'15/11'}</button>`).join('')}</div>
+   <div class="seg" style="width:100%">${['Hôm nay','Ngày mai'].map(v=>`<button style="flex:1" class="${C.day===v?'on':''}" data-a="cDay" data-v="${v}">${v} ${dm(v==='Hôm nay'?TODAY():addD(TODAY(),1))}</button>`).join('')}</div>
    <div><div class="small muted" style="font-weight:600;margin-bottom:6px">Giờ khởi hành</div><div class="chips">${TIMES.map(([t,f])=>{const gone=C.day==='Hôm nay'&&t<'09:00';return `<button class="chip ${C.time===t?'on':''}" data-a="cTime" data-v="${t}" ${f===0||gone?'disabled':''}>${t}<span class="cbar"><span style="width:${gone?0:f/6*100}%"></span></span><small>${gone?'đã chạy':f?'còn '+f:'hết chỗ'}</small></button>`}).join('')}</div></div>
    <div><div class="row between" style="margin-bottom:6px"><span class="small muted" style="font-weight:600">Chọn ghế trên xe</span><label class="row small" style="font-weight:600;gap:6px"><input id="c-charter" type="checkbox" data-a="cCharter" ${C.charter?'checked':''}> Bao cả xe</label></div>${seatMap()}</div>
    <div class="card" style="overflow:hidden">${mapBox('cust','260px')}</div>
@@ -1499,10 +1748,10 @@ function custRate(){const C=S.cust;const good=['Đúng giờ','Xe sạch, mát',
    ${C.stars?`<div class="row" style="justify-content:center;gap:6px">${tags.map(t=>`<button class="tag ${C.tags.includes(t)?'on':''}" data-a="cTag" data-v="${t}">${t}</button>`).join('')}</div><textarea id="c-cmt" class="inp" data-c="cmt" placeholder="Góp ý thêm cho nhà xe (không bắt buộc)">${esc(C.cmt)}</textarea><button class="btn lg brand-btn" data-a="cRate">Gửi đánh giá</button>`:''}</div>`}
 
 /* ================== QUẢN TRỊ NỀN TẢNG ================== */
-function vAdmin(){const cnt=r=>Object.values(ACC).filter(a=>a.role===r).length;const rq=Object.values(FBALL||{}).filter(isReset).length;const fbn=Object.values(FBALL||{}).filter(f=>!isReset(f)).length;
+function vAdmin(){const cnt=r=>Object.values(ACC).filter(a=>a.role===r).length;const rq=Object.values(FBALL||{}).filter(isReset).length;const fbn=Object.values(FBALL||{}).filter(isFb).length;const sgn=Object.keys(SIGNUPS||{}).length;
   const k=(l,v,d)=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div>${d?`<div class="d muted">${d}</div>`:''}</div>`;
   return `<div class="sec-title"><div><h2>Quản trị hệ thống</h2><div class="small muted">${esc(S.tenant.name)} · tài khoản nhân viên, cấp lại mật khẩu, góp ý</div></div></div>
-  ${ONLINE?`<div class="kpis" style="margin-bottom:16px">${k('Tổng đài',cnt('tong-dai'))}${k('Chủ hãng',cnt('chu-hang'))}${k('Tài xế',cnt('tai-xe'),Object.values(ACC).filter(a=>a.role==='tai-xe'&&!a.driver).length+' chưa có xe')}${k('Khách hàng',cnt('khach-hang'))}${k('Chờ cấp lại mật khẩu',`<span style="color:${rq?'var(--warn)':'inherit'}">${rq}</span>`)}${k('Góp ý',fbn)}</div>`:''}
+  ${ONLINE?`<div class="kpis" style="margin-bottom:16px">${k('Tổng đài',cnt('tong-dai'))}${k('Chủ hãng',cnt('chu-hang'))}${k('Tài xế',cnt('tai-xe'),Object.values(ACC).filter(a=>a.role==='tai-xe'&&!a.driver).length+' chưa có xe')}${k('Khách hàng',cnt('khach-hang'))}${k('Đăng ký chờ duyệt',`<span style="color:${sgn?'var(--info)':'inherit'}">${sgn}</span>`)}${k('Chờ cấp lại mật khẩu',`<span style="color:${rq?'var(--warn)':'inherit'}">${rq}</span>`)}${k('Góp ý',fbn)}</div>`:''}
   ${accPanel()||'<div class="card card-b"><p class="muted" style="margin:0">Đăng nhập bằng tài khoản quản trị để tạo, sửa, xóa tài khoản và xử lý đề nghị cấp lại mật khẩu.</p></div>'}`}
 function srcIcon(s){const m={'Hotline':[ICON.phone,'var(--info)'],'Zalo gọi':[ICON.phone,'var(--accent)'],'Zalo nhắn':[ICON.zalo,'var(--accent)'],'App':[ICON.app,'var(--brand)'],'Dọc đường':[ICON.hand,'var(--muted)']}[s]||[ICON.phone,'var(--muted)'];return `<span class="si" style="background:${m[1]}" title="${esc(s)}">${m[0]}</span>`}
 function seatRows(n){if(n<=3)return [1,2];if(n===4)return [1,3];if(n===6)return [1,3,2];if(n===15)return [2,3,3,3,4];const r=[1];let k=n-1;while(k>0){r.push(Math.min(3,k));k-=3}return r}
@@ -1526,10 +1775,10 @@ function avatar(d,size=40){const i=S.drivers.indexOf(d);const cols=['var(--accen
 function miniRoute(o){const a=PT(o.pickup)*100,b=PT(o.drop)*100;const l=Math.min(a,b),w=Math.abs(a-b);
   return `<div class="mr"><span class="mr-l">BMT</span><div class="mr-t"><div class="mr-s" style="left:${l}%;width:${w}%"></div><i class="mr-p" style="left:${a}%"></i><i class="mr-d" style="left:${b}%"></i></div><span class="mr-l">Ea Kar</span></div>`}
 function carTrack(c){return `<div class="mr" style="min-width:140px"><span class="mr-l">BMT</span><div class="mr-t">${c.status==='Nghỉ'?'':`<i class="mr-car" data-carpos="${c.id}" style="left:${c.pos*100}%;background:${c.status==='Đang chạy'?'var(--ok)':'var(--info)'}">${c.dir==='EK-BMT'?'◀':'▶'}</i>`}</div><span class="mr-l">EK</span></div>`}
-function heatmap(){seed=5;const days=['T2','T3','T4','T5','T6','T7','CN'];const hrs=[];for(let h=5;h<=20;h++)hrs.push(h);
-  const pk=h=>(h>=6&&h<=8)?1:(h>=15&&h<=17)?.85:(h===12||h===13)?.5:.2;const df=[.8,.74,.78,.8,1,.92,1];
+function heatmap(){const days=['T2','T3','T4','T5','T6','T7','CN'];const hrs=[];for(let h=5;h<=20;h++)hrs.push(h);const from=addD(TODAY(),-27);const M={};
+  S.orders.filter(o=>okO(o)&&(o.date||TODAY())>=from).forEach(o=>{const w=(new Date((o.date||TODAY())+'T00:00:00Z').getUTCDay()+6)%7;const h=parseInt(o.time,10);const k=w+'-'+h;M[k]=(M[k]||0)+1});const mx=Math.max(1,...Object.values(M));
   let html=`<div class="hm" style="grid-template-columns:26px repeat(${hrs.length},minmax(0,1fr))"><span></span>${hrs.map(h=>`<span class="hm-x">${h%3===2?h+'h':''}</span>`).join('')}`;
-  days.forEach((d,i)=>{html+=`<span class="hm-y">${d}</span>`;hrs.forEach(h=>{const v=Math.min(1,pk(h)*df[i]*(.8+rnd()*.35));html+=`<span class="hm-c" style="background:color-mix(in srgb,var(--accent) ${Math.round(8+v*92)}%,var(--surface2));animation-delay:${(i*16+h)*8}ms" title="${d} ${h}h: khoảng ${Math.round(v*14)} đơn"></span>`})});
+  days.forEach((d,i)=>{html+=`<span class="hm-y">${d}</span>`;hrs.forEach(h=>{const n=M[i+'-'+h]||0;const v=n/mx;html+=`<span class="hm-c" style="background:color-mix(in srgb,var(--accent) ${Math.round(6+v*94)}%,var(--surface2));animation-delay:${(i*16+h)*8}ms" title="${d} ${h}h: ${n} đơn"></span>`})});
   return html+`</div><div class="row small muted" style="gap:8px;margin-top:8px">Ít<span class="hm-scale"></span>Nhiều đơn</div>`}
 function docBar(label,d){const n=daysTo(d);const pct=Math.max(3,Math.min(100,n/365*100));const col=n<0?'var(--bad)':n<=30?'var(--warn)':'var(--ok)';
   return `<div class="stack" style="gap:4px"><div class="row between small"><span class="muted">${label} · ${d.split('-').reverse().join('/')}</span><b style="color:${col}">${n<0?'Quá hạn':'còn '+n+' ngày'}</b></div>${meter(pct,col)}</div>`}
@@ -1557,6 +1806,31 @@ const FMT={int:v=>Math.round(v).toLocaleString('vi-VN'),mil:mil,money:money};
 S.cust.pick=['G1'];S.flash=null;S.fresh=null;
 
 
+
+/* ================== CHUÔNG BÁO + THÔNG BÁO ================== */
+let ACTX=null;const SEEN=new Set();const ALI={};
+function beep(){try{ACTX=ACTX||new (window.AudioContext||window.webkitAudioContext)();if(ACTX.state==='suspended')ACTX.resume();const t=ACTX.currentTime;
+  [0,.28,.56].forEach((d,i)=>{const o=ACTX.createOscillator(),g=ACTX.createGain();o.type='sine';o.frequency.value=i===2?1320:988;o.connect(g);g.connect(ACTX.destination);
+    g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.5,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.25);o.start(t+d);o.stop(t+d+.27)})}catch(e){}}
+const alertsOn=()=>{try{return localStorage.getItem('gx-al')==='1'}catch(e){return false}};
+function enableAlerts(){beep();try{localStorage.setItem('gx-al','1')}catch(e){}
+  if('Notification' in window&&Notification.permission==='default')Notification.requestPermission().then(()=>render());else render();toast('Đã bật chuông báo đơn mới.')}
+function alertBtn(){if(!ONLINE)return '';const np='Notification' in window?Notification.permission:'none';if(alertsOn()&&np!=='default')return '';
+  return `<div class="card card-b row between" style="padding:10px 12px;gap:8px;border-color:var(--warn)"><span class="small"><b>Bật chuông báo</b> để biết ngay khi có đơn mới.${/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone?' iPhone: thêm app vào Màn hình chính để nhận thông báo.':''}</span><button class="btn sm primary" data-a="alertOn">Bật</button></div>`}
+function ring(title,body){beep();try{navigator.vibrate&&navigator.vibrate([400,150,400,150,700])}catch(e){}
+  const n=('Notification' in window)&&Notification.permission==='granted';
+  if(n&&document.hidden&&navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(title,{body,icon:'icon-192.png',badge:'icon-192.png',tag:title,renotify:true,vibrate:[400,150,400]})).catch(()=>{});
+  toast('🔔 '+esc(title)+(body?' · '+esc(body):''))}
+function checkAlerts(){if(ONLINE&&(!ME||!NET.ready))return;const fresh=[];
+  if(role==='tai-xe'){S.orders.filter(o=>o.car===MYC()&&NEEDACC(o)).forEach(o=>{const k='a'+o.id+o.assignedAt;if(!SEEN.has(k)){SEEN.add(k);fresh.push(['Đơn mới '+o.time+' · '+short(o.pickup),o.kind==='hang'?'Gửi hàng: '+o.item:o.name+' · '+o.seats+' ghế'])}})}
+  if(role==='tong-dai'){S.orders.forEach(o=>{if(o.rejAt){const k='r'+o.id+o.rejAt;if(!SEEN.has(k)){SEEN.add(k);fresh.push(['Tài xế từ chối đơn',(o.rejBy||'')+' từ chối '+o.name+' '+o.time])}}
+      if(o.source==='App'&&o.status==='Chờ gán'){const k='n'+o.id;if(!SEEN.has(k)){SEEN.add(k);fresh.push(['Khách đặt qua app',o.name+' '+o.time+' · '+short(o.pickup)])}}
+      if(NEEDACC(o)&&lateMin(o)>=2){const k='l'+o.id+o.assignedAt;if(!SEEN.has(k)){SEEN.add(k);fresh.push(['Tài xế chưa nhận đơn',o.name+' '+o.time+' · quá 2 phút'])}}})}
+  if(!ALI[role]&&role==='tong-dai'){ALI[role]=1;return}ALI[role]=1;
+  if(fresh.length)ring(fresh[0][0],fresh[0][1]+(fresh.length>1?` (+${fresh.length-1})`:''))}
+setInterval(()=>{if(role==='tong-dai'&&S.orders.some(NEEDACC))softRender();checkAlerts();if(AUTH&&isAdmin()&&role==='quan-tri'&&NET.ready)adminPull()},20000);
+async function adminPull(){try{const [pn,sg]=await Promise.all([api('pins'),api('signups')]);const b=JSON.stringify([PINS,SIGNUPS]);ROOT.pins=pn||{};ROOT.signups=sg||{};applyRoot(ROOT);if(b!==JSON.stringify([PINS,SIGNUPS]))softRender()}catch(e){}}
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)&&window.GX_VER)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ================== GÓP Ý CỦA NGƯỜI THỬ ================== */
 let FB=[];try{FB=JSON.parse(localStorage.getItem('ghepxe-fb')||'[]')}catch(e){FB=[]}
 function fbSave(){try{localStorage.setItem('ghepxe-fb',JSON.stringify(FB))}catch(e){}fbCount()}
@@ -1611,9 +1885,9 @@ document.addEventListener('click',e=>{
    fKind(){S.form.kind=v;render()},
    editOrder(){editModal(v)},
    msgCopy(){copyText(S.lastMsgs[+v].txt,'Đã sao chép tin, dán vào Zalo để gửi.')},
-   saveEdit(){const o=order(v);const t=$('#e-time').value.trim(),cid=$('#e-car').value||null,pk=$('#e-pickup').value;
-     if(t===o.time&&cid===o.car&&pk===o.pickup){toast('Chưa có gì thay đổi.');return}
-     const wasNew=!o.car&&cid;o.time=t||o.time;o.pickup=pk;o.car=cid;o.status=cid?'Đã gán':'Chờ gán';
+   saveEdit(){const o=order(v);const t=$('#e-time').value.trim(),cid=$('#e-car').value||null,pk=$('#e-pickup').value,dt=$('#e-date').value||o.date;
+     if(t===o.time&&cid===o.car&&pk===o.pickup&&dt===o.date){toast('Chưa có gì thay đổi.');return}
+     const wasNew=!o.car&&cid;if(cid&&cid!==o.car){o.assignedAt=Date.now();delete o.acc}o.time=t||o.time;o.pickup=pk;o.date=dt;o.car=cid;o.status=cid?'Đã gán':'Chờ gán';if(!cid){delete o.assignedAt;delete o.acc}
      if(!cid){o.notified=null;modal('');render();toast('Đã bỏ gán xe. Đơn quay lại danh sách chờ.');return}
      o.notified=wasNew?'gan':'doi';render();notifyModal(o,wasNew?'gan':'doi')},
    cancelOrder(){const o=order(v);o.cancelWhy=$('#e-why').value;o.status='Đã hủy';if(S.sel===o.id)S.sel=null;render();notifyModal(o,'huy');o.car=null},
@@ -1632,13 +1906,16 @@ document.addEventListener('click',e=>{
    issueInv(){const iv=S.invoices[+v];iv.no=String(1286+ +v).padStart(8,'0');iv.st='Đã phát hành';render();modal(invHTML(iv));toast('Đã phát hành hóa đơn và gửi email cho người mua (mô phỏng).')},
    resolveRv(){S.reviews[+v].done=true;render();toast('Đã ghi nhận xử lý phản ánh.')},
    drvTab(){S.drv.tab=v;render()},
+   drvAcc(){const o=order(v);if(!o)return;o.acc=Date.now();render();toast('Đã nhận đơn '+o.name+'. Tổng đài thấy ngay.')},
+   drvRej(){const o=order(v);if(!o)return;const d=drv(MYD());o.rej=[...arr(o.rej),o.car];o.rejBy=d?d.name:'Tài xế';o.rejAt=Date.now();o.status='Chờ gán';o.car=null;delete o.assignedAt;delete o.acc;o.notified=null;render();toast('Đã từ chối. Tổng đài sẽ gán xe khác.')},
+   alertOn(){enableAlerts()},
    drvReady(){S.drv.ready=!S.drv.ready;render();toast(S.drv.ready?'Đã bật sẵn sàng nhận chuyến.':'Đã tạm nghỉ. Tổng đài sẽ không gán khách mới.')},
    callPax(){const o=order(v);toast(`Mô phỏng: đang gọi ${o.name} · ${o.phone}`)},
    paxSt(){const [id,st]=v.split('|');const o=order(id);o.status=st;render();toast(st==='Đã trả'?`Đã trả khách. Cộng ${money(priceOf(o))} vào doanh thu hôm nay.`:st==='Vắng'?'Đã báo vắng. Tổng đài nhận thông báo để gọi lại khách.':o.kind==='hang'?'Đã nhận hàng.':'Đã đón khách.')},
    savePin(){const o=order(v);toast(`Đã lưu vị trí GPS điểm đón của ${o.name}. Lần sau tổng đài và khách thấy đúng chỗ.`)},
    toggleAdd(){S.drv.addOpen=!S.drv.addOpen;render()},
-   addPax(){const c=car(MYC());if(free(c)<1){toast('Xe đã hết ghế.');return}const id='DH'+(S.seq++);const pos=PLACES.reduce((b,p)=>Math.abs(p.t-c.pos)<Math.abs(b.t-c.pos)?p:b).n;
-     S.orders.push({id,name:'Khách dọc đường',phone:$('#add-phone').value||'—',seats:Math.min(free(c),+$('#add-seats').value||1),dir:c.dir,time:'09:12',pickup:pos,drop:$('#add-drop').value,source:'Dọc đường',status:'Đã đón',car:MYC(),note:'',pay:'Tiền mặt'});
+   addPax(){const c=car(MYC());if(free(c)<1){toast('Xe đã hết ghế.');return}const id=newId();const pos=PLACES.reduce((b,p)=>Math.abs(p.t-c.pos)<Math.abs(b.t-c.pos)?p:b).n;
+     S.orders.push({id,date:TODAY(),name:'Khách dọc đường',phone:$('#add-phone').value||'—',seats:Math.min(free(c),+$('#add-seats').value||1),dir:c.dir,time:hhmm(new Date()),acc:Date.now(),pickup:pos,drop:$('#add-drop').value,source:'Dọc đường',status:'Đã đón',car:MYC(),note:'',pay:'Tiền mặt'});
      S.drv.addOpen=false;render();toast('Đã thêm khách dọc đường. Tổng đài và chủ hãng thấy ngay, ghế trống tự cập nhật.')},
    drvQR(){S.drv.qr=true;render()},
    drvPaid(){S.drv.paid=true;const dk=S.debts[MYD()]?MYD():'d1';S.debts[dk].paid+=drvToday().due;S.debts[dk].confirmed=false;render();toast('Đã báo chuyển khoản. Chủ hãng sẽ xác nhận trong mục Đối soát công nợ.')},
@@ -1650,7 +1927,7 @@ document.addEventListener('click',e=>{
    cCharter(){S.cust.charter=el.checked;render()},
    cLug(){S.cust.luggage=el.checked;render()},
    cPay(){S.cust.pay=v;render()},
-   cBook(){const C=S.cust;const id='DH'+(S.seq++);S.orders.push({id,name:MYNAME(),phone:MYPHONE(),seats:C.charter?6:C.pick.length,dir:C.dir,time:C.time,pickup:C.pickup,drop:C.drop,source:'App',status:'Chờ gán',car:null,note:C.charter?'Bao cả xe':'',pay:C.pay,luggage:C.luggage,charter:C.charter,seatsCap:6});
+   cBook(){const C=S.cust;const id=newId();S.orders.push({id,date:C.day==='Ngày mai'?addD(TODAY(),1):TODAY(),name:MYNAME(),phone:MYPHONE(),seats:C.charter?6:C.pick.length,dir:C.dir,time:C.time,pickup:C.pickup,drop:C.drop,source:'App',status:'Chờ gán',car:null,note:C.charter?'Bao cả xe':'',pay:C.pay,luggage:C.luggage,charter:C.charter,seatsCap:6});
      C.orderId=id;C.step='finding';render();
      if(!ONLINE)setTimeout(()=>{const o=order(id);if(o.status==='Chờ gán'){const best=suggestFor(o).find(x=>x.ok);const c=best?best.c:car('c3');o.status='Đã gán';o.car=c.id}custTrack0(o)},2600)},
    cFinish(){S.cust.step='rate';const o=order(S.cust.orderId);if(o)o.status='Đã trả';render()},
