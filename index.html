@@ -3,7 +3,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Huy Long Taxi">
 <meta name="description" content="Huy Long Taxi: đặt xe Ea Kar ⇄ Buôn Ma Thuột. Hotline 0915 79 4747.">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px;font-family:system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script>window.GX_VER='1797773211';window.GX_LABEL='20:26 20/12';window.GX_DB='https://datxe-demo-default-rtdb.asia-southeast1.firebasedatabase.app'</script>
+<script>window.GX_VER='1797773446';window.GX_LABEL='20:30 20/12';window.GX_DB='https://datxe-demo-default-rtdb.asia-southeast1.firebasedatabase.app'</script>
 </head><body>
 <title>Huy Long Taxi Demo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -492,7 +492,7 @@ body::before{background:var(--nav)}
 .vchips button{border:1px dashed var(--line);background:var(--surface2);border-radius:10px;padding:8px 10px;text-align:left;font:inherit;font-size:12.5px;color:var(--fg);cursor:pointer}
 @media (max-width:700px){.dwrap .disp{order:1;margin-bottom:16px}.dwrap .map-card{order:2}.dwrap .kpis{order:3}.tabs2 button{padding:12px 10px;font-size:14px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-.msg-out{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}.msg-out pre{white-space:pre-wrap;font:inherit;font-size:13px;margin:0;background:#e8f3ff;border-radius:10px;padding:10px}.kind-seg{margin-bottom:10px}.hr{height:1px;background:var(--line);margin:4px 0}.photo-box{border:2px dashed var(--line);border-radius:12px;padding:28px;text-align:center;font-size:34px}.live-row .t{margin-bottom:4px}.logo-mark.brand-img{padding:0;overflow:hidden;background:#6e181e}.logo-mark.brand-img img{width:100%;height:100%;display:block;object-fit:cover}</style>
+.msg-out{border:1px solid var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px;background:var(--surface)}.msg-out pre{white-space:pre-wrap;font:inherit;font-size:13px;margin:0;background:#e8f3ff;border-radius:10px;padding:10px}.kind-seg{margin-bottom:10px}.hr{height:1px;background:var(--line);margin:4px 0}.photo-box{border:2px dashed var(--line);border-radius:12px;padding:28px;text-align:center;font-size:34px}.live-row .t{margin-bottom:4px}.pw-wrap{position:relative;display:block}.pw-wrap .inp{width:100%;padding-right:46px;box-sizing:border-box}.pw-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--muted);padding:8px;cursor:pointer;display:grid;place-items:center}.linkbtn{border:0;background:transparent;color:var(--accent);font-weight:600;cursor:pointer;padding:4px;align-self:center}.logo-mark.brand-img{padding:0;overflow:hidden;background:#6e181e}.logo-mark.brand-img img{width:100%;height:100%;display:block;object-fit:cover}</style>
 
 <header class="top">
   <div class="top-in">
@@ -864,14 +864,22 @@ function vLogin(){
    <div class="login-top"><div class="logo-mark brand-img" style="width:56px;height:56px"><img src="icon-192.png" alt="Huy Long"></div><h2>Đăng nhập Huy Long Taxi</h2><p>Bản dùng thử · dữ liệu giả lập, dùng chung giữa mọi người</p></div>
    <div class="card-b stack">
     <label class="f">Tên đăng nhập<input id="lg-u" class="inp" oninput="const x=ACC[this.value.trim().toLowerCase()],p=document.getElementById('lg-p');p.inputMode=x&&x.role!=='quan-tri'?'numeric':'text';p.placeholder=x&&x.role!=='quan-tri'?'Mã PIN 4 số':'Mật khẩu'" autocomplete="username" autocapitalize="none" placeholder="VD: taixe1"></label>
-    <label class="f">Mật khẩu / mã PIN<input id="lg-p" class="inp mono" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" placeholder="Mật khẩu"></label>
+    <label class="f">Mật khẩu / mã PIN<span class="pw-wrap"><input id="lg-p" class="inp mono" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" placeholder="Mật khẩu"><button type="button" class="pw-eye" data-a="pwEye" aria-label="Hiện hoặc ẩn mật khẩu">${EYE[0]}</button></span></label>
     <button class="btn primary lg block" data-a="login">Đăng nhập</button>
+    <button type="button" class="linkbtn" data-a="forgot">Quên mật khẩu?</button>
     <p class="small muted" style="margin:0">Chưa có tài khoản? Nhắn người gửi link để được cấp. Mỗi tài khoản vào đúng một vai trò: tổng đài, chủ hãng, tài xế hoặc khách hàng.</p>
    </div></div></div>`}
+const EYE=['<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>','<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>'];
+const isReset=f=>f&&f.type==='reset';
+function resetCard(){const rq=Object.entries(FBALL||{}).filter(([k,f])=>isReset(f)).sort((a,b)=>(b[1].at||0)-(a[1].at||0));if(!rq.length)return '';
+  return `<div class="card" style="margin-bottom:16px;border-color:var(--warn)"><div class="card-h"><h3>Đề nghị cấp lại mật khẩu (${rq.length})</h3></div><div class="card-b stack">
+   ${rq.map(([k,f])=>{const a=ACC[f.u];return `<div class="row between" style="gap:10px"><div style="min-width:0"><b class="mono">${esc(f.u)}</b> ${a?`<span class="pill info">${ROLE_NAME[a.role]||a.role}</span> ${esc(a.name)}`:'<span class="pill bad">Không có tài khoản này</span>'}
+     <div class="small muted">${f.phone?'Liên hệ '+esc(f.phone)+' · ':''}${new Date(f.at||0).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})}${f.note?' · '+esc(f.note):''}</div></div>
+     <div class="row" style="gap:6px">${a?`<button class="btn sm primary" data-a="resetDo" data-v="${esc(k)}">Đặt mật khẩu mới</button>`:''}<button class="btn sm" data-a="resetDone" data-v="${esc(k)}">Xong</button></div></div>`}).join('')}</div></div>`}
 function accPanel(){if(!ONLINE||!ME||ME.role!=='quan-tri')return '';
   const rows=Object.entries(ACC).sort((a,b)=>a[1].role.localeCompare(b[1].role)||a[0].localeCompare(b[0],'vi',{numeric:true}));
-  const fb=Object.values(FBALL||{}).sort((a,b)=>(b.at||0)-(a.at||0));
-  return `<div class="card" style="margin-bottom:16px"><div class="card-h"><h3>Tài khoản dùng thử (${rows.length})</h3><div class="row" style="gap:6px"><button class="btn sm" data-a="accNew">+ Tạo tài khoản</button><button class="btn sm danger" data-a="resetAsk">Đặt lại dữ liệu mẫu</button></div></div>
+  const fb=Object.values(FBALL||{}).filter(f=>!isReset(f)).sort((a,b)=>(b.at||0)-(a.at||0));
+  return resetCard()+`<div class="card" style="margin-bottom:16px"><div class="card-h"><h3>Tài khoản dùng thử (${rows.length})</h3><div class="row" style="gap:6px"><button class="btn sm" data-a="accNew">+ Tạo tài khoản</button><button class="btn sm danger" data-a="resetAsk">Đặt lại dữ liệu mẫu</button></div></div>
    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tên đăng nhập</th><th>Mật khẩu</th><th>Vai trò</th><th>Tên hiển thị</th><th></th></tr></thead><tbody>
    ${rows.map(([u,a])=>`<tr><td class="mono"><b>${esc(u)}</b></td><td class="mono">${esc(a.pin)}</td><td><span class="pill ${a.role==='quan-tri'?'bad':a.role==='tai-xe'?'ok':a.role==='khach-hang'?'warn':'info'}">${ROLE_NAME[a.role]||a.role}</span>${a.driver?` <span class="plate">${car((S.cars.find(c=>c.driver===a.driver)||{}).id)?.plate||''}</span>`:''}</td><td>${esc(a.name)}</td>
      <td class="r" style="white-space:nowrap"><button class="btn sm" data-a="accShare" data-v="${esc(u)}">Gửi Zalo</button> <button class="btn sm" data-a="accEdit" data-v="${esc(u)}">Sửa</button>${u===ME.u?'':` <button class="btn sm danger" data-a="accDel" data-v="${esc(u)}">Xóa</button>`}</td></tr>`).join('')}
@@ -892,6 +900,16 @@ const NETA={
  login(){const u=($('#lg-u').value||'').trim().toLowerCase(),p=($('#lg-p').value||'').trim();const a=ACC[u];
    if(!a||String(a.pin)!==p){toast('Sai tên đăng nhập hoặc mật khẩu.');return}
    ME={u,...a};try{localStorage.setItem('gx-me',u)}catch(e){}S.cust={...S.cust,step:'book',orderId:null};location.hash=a.role==='quan-tri'?'tong-dai':a.role;route();toast('Xin chào '+a.name+'!')},
+ pwEye(el){const p=$('#lg-p');const show=p.type==='password';p.type=show?'text':'password';el.innerHTML=EYE[show?1:0];p.focus()},
+ forgot(){const u=($('#lg-u')?.value||'').trim();modal(`<div class="card-b stack"><h3>Quên mật khẩu</h3><p class="small muted" style="margin:0">Gửi đề nghị tới quản trị viên. Quản trị đặt mật khẩu mới rồi báo lại cho bạn qua điện thoại hoặc Zalo.</p>
+   <label class="f">Tên đăng nhập<input id="fg-u" class="inp mono" autocapitalize="none" value="${esc(u)}" placeholder="VD: taixe1"></label>
+   <label class="f">Số điện thoại liên hệ<input id="fg-p" class="inp mono" inputmode="tel" placeholder="09xx xxx xxx"></label>
+   <label class="f">Ghi chú (nếu có)<input id="fg-n" class="inp" placeholder="VD: đổi điện thoại mới"></label>
+   <div class="row"><button class="btn primary" data-a="forgotSend">Gửi đề nghị</button><button class="btn" data-a="closeModal">Hủy</button></div></div>`)},
+ forgotSend(){const u=$('#fg-u').value.trim().toLowerCase(),ph=$('#fg-p').value.trim();if(!u){toast('Nhập tên đăng nhập.');return}if(!ph){toast('Nhập số điện thoại để quản trị gọi lại.');return}
+   api('feedback','POST',{type:'reset',u,phone:ph,note:$('#fg-n').value.trim(),at:Date.now()}).then(()=>{modal('');toast('Đã gửi đề nghị. Quản trị viên sẽ liên hệ lại.')}).catch(()=>toast('Gửi lỗi, thử lại.'))},
+ resetDo(el,v){const f=FBALL[v];accForm(f.u);api('feedback/'+v,'DELETE').catch(()=>{})},
+ resetDone(el,v){delete FBALL[v];api('feedback/'+v,'DELETE').catch(()=>{});render()},
  logout(){ME=null;try{localStorage.removeItem('gx-me')}catch(e){}render()},
  accNew(){accForm('')},accEdit(el,v){accForm(v)},
  accSave(el,v){const u=(v||$('#ac-u').value||'').trim().toLowerCase();if(!/^[a-z0-9_-]{3,20}$/.test(u)){toast('Tên đăng nhập 3–20 ký tự: chữ thường không dấu, số, gạch dưới.');return}
@@ -905,7 +923,7 @@ const NETA={
  accShare(el,v){copyText(accText(v),'Đã sao chép lời mời, dán vào Zalo gửi bạn.')},
  resetAsk(){modal(`<div class="card-b stack"><h3>Đặt lại dữ liệu mẫu?</h3><p class="muted small">Toàn bộ đơn, đánh giá, công nợ quay về như ban đầu trên mọi máy. Tài khoản và góp ý giữ nguyên.</p><div class="row"><button class="btn danger" data-a="resetOk">Đặt lại</button><button class="btn" data-a="closeModal">Hủy</button></div></div>`)},
  resetOk(){Object.assign(S,JSON.parse(JSON.stringify(SEED)));SHARED.forEach(k=>LAST[k]=JSON.stringify(S[k]));api('state','PUT',SEED).then(()=>toast('Đã đặt lại dữ liệu mẫu cho mọi máy.')).catch(()=>toast('Lỗi, thử lại.'));modal('');render()},
- fbAllCopy(){const fb=Object.values(FBALL||{}).sort((a,b)=>(a.at||0)-(b.at||0));copyText('Góp ý Huy Long Taxi\n'+fb.map((f,i)=>`${i+1}. ${f.who||''} [${f.scr}] ${f.mood?'('+f.mood+') ':''}${f.txt}`).join('\n'),'Đã sao chép góp ý.')},
+ fbAllCopy(){const fb=Object.values(FBALL||{}).filter(f=>!isReset(f)).sort((a,b)=>(a.at||0)-(b.at||0));copyText('Góp ý Huy Long Taxi\n'+fb.map((f,i)=>`${i+1}. ${f.who||''} [${f.scr}] ${f.mood?'('+f.mood+') ':''}${f.txt}`).join('\n'),'Đã sao chép góp ý.')},
 };
 /* ================== ĐIỀU HƯỚNG VAI TRÒ ================== */
 const ROLES=[['tong-dai','Tổng đài'],['chu-hang','Chủ hãng'],['tai-xe','Tài xế'],['khach-hang','Khách hàng'],['quan-tri','Quản trị nền tảng']];
