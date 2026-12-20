@@ -3,7 +3,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Huy Long Taxi">
 <meta name="description" content="Huy Long Taxi: đặt xe Ea Kar ⇄ Buôn Ma Thuột. Hotline 0915 79 4747.">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px;font-family:system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script>window.GX_VER='1797773446';window.GX_LABEL='20:30 20/12';window.GX_DB='https://datxe-demo-default-rtdb.asia-southeast1.firebasedatabase.app'</script>
+<script>window.GX_VER='1797773669';window.GX_LABEL='20:34 20/12';window.GX_DB='https://datxe-demo-default-rtdb.asia-southeast1.firebasedatabase.app'</script>
 </head><body>
 <title>Huy Long Taxi Demo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -886,13 +886,13 @@ function accPanel(){if(!ONLINE||!ME||ME.role!=='quan-tri')return '';
    </tbody></table></div></div>
   <div class="card" style="margin-bottom:16px"><div class="card-h"><h3>Góp ý của mọi người (${fb.length})</h3>${fb.length?'<button class="btn sm" data-a="fbAllCopy">Sao chép tất cả</button>':''}</div>
    <div class="card-b stack" style="max-height:360px;overflow:auto">${fb.length?fb.map(f=>`<div class="fb-item"><span class="fb-scr">${esc(f.who||'')} · ${esc(f.scr)}${f.mood?' · '+esc(f.mood):''} · ${new Date(f.at||0).toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})}</span>${esc(f.txt)}</div>`).join(''):'<div class="empty">Chưa có góp ý. Khi bạn bè bấm nút Góp ý, nội dung hiện ở đây.</div>'}</div></div>`}
-function accForm(u){const a=u?ACC[u]:{pin:String(1000+Math.floor(Math.random()*9000)),role:'tai-xe',name:'',driver:'d1'};
+function accForm(u){const a=u?ACC[u]:{pin:String(1000+Math.floor(Math.random()*9000)),role:'tai-xe',name:'',driver:''};
   modal(`<div class="card-b stack"><h3>${u?'Sửa tài khoản':'Tạo tài khoản mới'}</h3>
    <label class="f">Tên đăng nhập (chữ thường, không dấu)<input id="ac-u" class="inp mono" value="${esc(u||'')}" ${u?'disabled':''} placeholder="VD: tuan.taixe"></label>
    <label class="f">Mật khẩu / PIN<input id="ac-p" class="inp mono" value="${esc(a.pin)}" autocapitalize="none" placeholder="Quản trị: mật khẩu ≥6 ký tự · vai trò khác: PIN 4 số"></label>
    <label class="f">Tên hiển thị<input id="ac-n" class="inp" value="${esc(a.name)}" placeholder="VD: Anh Tuấn"></label>
-   <label class="f">Vai trò<select id="ac-r" class="inp" data-a="noop">${Object.entries(ROLE_NAME).map(([k,l])=>`<option value="${k}" ${a.role===k?'selected':''}>${l}</option>`).join('')}</select></label>
-   <label class="f">Lái xe nào (chỉ cho vai trò Tài xế)<select id="ac-d" class="inp">${S.drivers.map(d=>{const c=S.cars.find(x=>x.driver===d.id);return `<option value="${d.id}" ${a.driver===d.id?'selected':''}>${c?c.plate+' · ':''}${esc(d.name)}</option>`}).join('')}</select></label>
+   <label class="f">Vai trò<select id="ac-r" class="inp" data-a="noop" onchange="document.getElementById('ac-dw').style.display=this.value==='tai-xe'?'':'none'">${Object.entries(ROLE_NAME).map(([k,l])=>`<option value="${k}" ${a.role===k?'selected':''}>${l}</option>`).join('')}</select></label>
+   <label class="f" id="ac-dw" style="${a.role==='tai-xe'?'':'display:none'}">Xe của tài xế (để trống nếu chưa có xe)<select id="ac-d" class="inp"><option value="" ${a.driver?'':'selected'}>Chưa có xe</option>${S.drivers.map(d=>{const c=S.cars.find(x=>x.driver===d.id);return `<option value="${d.id}" ${a.driver===d.id?'selected':''}>${c?c.plate+' · ':''}${esc(d.name)}</option>`}).join('')}</select></label>
    <div class="row"><button class="btn primary" data-a="accSave" data-v="${esc(u||'')}">Lưu</button><button class="btn" data-a="closeModal">Hủy</button></div></div>`)}
 function accText(u){const a=ACC[u];return `Mời bạn dùng thử phần mềm nhà xe Huy Long Taxi\nLink: ${location.origin}${location.pathname}\nTên đăng nhập: ${u}\nMã PIN: ${a.pin}\nVai trò: ${ROLE_NAME[a.role]}${a.role==='tai-xe'?' (xe '+(S.cars.find(c=>c.driver===a.driver)||{}).plate+')':''}\nCó nút Góp ý màu vàng ở góc phải, bạn ghi giúp mình chỗ nào khó dùng nhé!`}
 function copyText(t,msg){const done=()=>toast(msg);if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,()=>{prompt('Sao chép nội dung này:',t)});else prompt('Sao chép nội dung này:',t)}
@@ -916,7 +916,7 @@ const NETA={
    if(!v&&ACC[u]){toast('Tên đăng nhập đã có.');return}const r=$('#ac-r').value;
    const pin=$('#ac-p').value.trim();
    if(r==='quan-tri'){if(pin.length<6){toast('Mật khẩu quản trị cần ít nhất 6 ký tự.');return}}else if(!/^\d{4}$/.test(pin)){toast('Tổng đài, chủ hãng, tài xế, khách dùng mã PIN đúng 4 số.');return}
-   const a={pin,role:r,name:$('#ac-n').value.trim()||u};if(r==='tai-xe')a.driver=$('#ac-d').value;if(r==='khach-hang')a.phone=ACC[u]?.phone||'0900 000 000';
+   const a={pin,role:r,name:$('#ac-n').value.trim()||u};if(r==='tai-xe'&&$('#ac-d').value)a.driver=$('#ac-d').value;if(r==='khach-hang')a.phone=ACC[u]?.phone||'0900 000 000';
    ACC[u]=a;api('accounts/'+u,'PUT',a).then(()=>toast('Đã lưu tài khoản '+u)).catch(()=>toast('Lưu lỗi, thử lại.'));modal('');render()},
  accDel(el,v){modal(`<div class="card-b stack"><h3>Xóa tài khoản ${esc(v)}?</h3><p class="muted small">Người đang dùng tài khoản này sẽ bị đăng xuất.</p><div class="row"><button class="btn danger" data-a="accDelOk" data-v="${esc(v)}">Xóa</button><button class="btn" data-a="closeModal">Hủy</button></div></div>`)},
  accDelOk(el,v){delete ACC[v];api('accounts/'+v,'DELETE').catch(()=>{});modal('');render();toast('Đã xóa '+v)},
@@ -1364,6 +1364,7 @@ function oInfo(){const t=S.tenant;return `<div class="sec-title"><h2>Thông tin 
 /* ================== TÀI XẾ ================== */
 function phone(inner,nav,notes){return `<div class="phone-stage"><div class="phone"><div class="ph-status"><span class="mono">09:12</span><span>4G · 82%</span></div><div class="ph-body">${inner}</div>${nav||''}</div><div class="notes">${notes}</div></div>`}
 function vDriver(){
+  if(ONLINE&&ME&&ME.role==='tai-xe'&&!ME.driver)return `<div class="empty" style="padding:40px 20px">Tài khoản của bạn chưa được gán xe. Liên hệ quản trị hoặc chủ hãng để được gán xe, sau đó đăng nhập lại.</div>`;
   const D=S.drv;const d=drv(MYD());const c=car(MYC());
   const nav=`<nav class="ph-nav">${[['trip','Chuyến',ICON.list],['money','Thu nhập',ICON.money],['rank','Xếp hạng',ICON.trophy]].map(([k,l,i])=>`<button class="${D.tab===k?'on':''}" data-a="drvTab" data-v="${k}">${i}${l}</button>`).join('')}</nav>`;
   const head=`<div style="background:var(--surface);padding:12px 16px;border-bottom:1px solid var(--line)" class="row between"><div><b>${esc(d.name)}</b><div class="small muted"><span class="plate">${c.plate}</span> · ${d.rating}★</div></div><div class="row" style="gap:8px"><span class="small" style="font-weight:700;color:${D.ready?'var(--ok)':'var(--muted)'}">${D.ready?'Sẵn sàng':'Tạm nghỉ'}</span><button class="switch ${D.ready?'on':''}" data-a="drvReady" aria-label="Bật tắt sẵn sàng nhận chuyến"></button></div></div>`;
