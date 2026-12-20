@@ -3,7 +3,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Huy Long Taxi">
 <meta name="description" content="Huy Long Taxi: đặt xe Ea Kar ⇄ Buôn Ma Thuột. Hotline 0915 79 4747.">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px;font-family:system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script>window.GX_VER='1797772811';window.GX_LABEL='20:20 20/12';window.GX_DB='https://datxe-demo-default-rtdb.asia-southeast1.firebasedatabase.app'</script>
+<script>window.GX_VER='1797773184';window.GX_LABEL='20:26 20/12';window.GX_DB='https://datxe-demo-default-rtdb.asia-southeast1.firebasedatabase.app'</script>
 </head><body>
 <title>Huy Long Taxi Demo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -864,7 +864,7 @@ function vLogin(){
    <div class="login-top"><div class="logo-mark brand-img" style="width:56px;height:56px"><img src="icon-192.png" alt="Huy Long"></div><h2>Đăng nhập Huy Long Taxi</h2><p>Bản dùng thử · dữ liệu giả lập, dùng chung giữa mọi người</p></div>
    <div class="card-b stack">
     <label class="f">Tên đăng nhập<input id="lg-u" class="inp" autocomplete="username" autocapitalize="none" placeholder="VD: taixe1"></label>
-    <label class="f">Mã PIN<input id="lg-p" class="inp mono" type="password" inputmode="numeric" autocomplete="current-password" placeholder="4 số"></label>
+    <label class="f">Mật khẩu / mã PIN<input id="lg-p" class="inp mono" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" placeholder="Mật khẩu"></label>
     <button class="btn primary lg block" data-a="login">Đăng nhập</button>
     <p class="small muted" style="margin:0">Chưa có tài khoản? Nhắn người gửi link để được cấp. Mỗi tài khoản vào đúng một vai trò: tổng đài, chủ hãng, tài xế hoặc khách hàng.</p>
    </div></div></div>`}
@@ -872,7 +872,7 @@ function accPanel(){if(!ONLINE||!ME||ME.role!=='quan-tri')return '';
   const rows=Object.entries(ACC).sort((a,b)=>a[1].role.localeCompare(b[1].role)||a[0].localeCompare(b[0],'vi',{numeric:true}));
   const fb=Object.values(FBALL||{}).sort((a,b)=>(b.at||0)-(a.at||0));
   return `<div class="card" style="margin-bottom:16px"><div class="card-h"><h3>Tài khoản dùng thử (${rows.length})</h3><div class="row" style="gap:6px"><button class="btn sm" data-a="accNew">+ Tạo tài khoản</button><button class="btn sm danger" data-a="resetAsk">Đặt lại dữ liệu mẫu</button></div></div>
-   <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tên đăng nhập</th><th>PIN</th><th>Vai trò</th><th>Tên hiển thị</th><th></th></tr></thead><tbody>
+   <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Tên đăng nhập</th><th>Mật khẩu</th><th>Vai trò</th><th>Tên hiển thị</th><th></th></tr></thead><tbody>
    ${rows.map(([u,a])=>`<tr><td class="mono"><b>${esc(u)}</b></td><td class="mono">${esc(a.pin)}</td><td><span class="pill ${a.role==='quan-tri'?'bad':a.role==='tai-xe'?'ok':a.role==='khach-hang'?'warn':'info'}">${ROLE_NAME[a.role]||a.role}</span>${a.driver?` <span class="plate">${car((S.cars.find(c=>c.driver===a.driver)||{}).id)?.plate||''}</span>`:''}</td><td>${esc(a.name)}</td>
      <td class="r" style="white-space:nowrap"><button class="btn sm" data-a="accShare" data-v="${esc(u)}">Gửi Zalo</button> <button class="btn sm" data-a="accEdit" data-v="${esc(u)}">Sửa</button>${u===ME.u?'':` <button class="btn sm danger" data-a="accDel" data-v="${esc(u)}">Xóa</button>`}</td></tr>`).join('')}
    </tbody></table></div></div>
@@ -890,7 +890,7 @@ function accText(u){const a=ACC[u];return `Mời bạn dùng thử phần mềm 
 function copyText(t,msg){const done=()=>toast(msg);if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,()=>{prompt('Sao chép nội dung này:',t)});else prompt('Sao chép nội dung này:',t)}
 const NETA={
  login(){const u=($('#lg-u').value||'').trim().toLowerCase(),p=($('#lg-p').value||'').trim();const a=ACC[u];
-   if(!a||String(a.pin)!==p){toast('Sai tên đăng nhập hoặc mã PIN.');return}
+   if(!a||String(a.pin)!==p){toast('Sai tên đăng nhập hoặc mật khẩu.');return}
    ME={u,...a};try{localStorage.setItem('gx-me',u)}catch(e){}S.cust={...S.cust,step:'book',orderId:null};location.hash=a.role==='quan-tri'?'tong-dai':a.role;route();toast('Xin chào '+a.name+'!')},
  logout(){ME=null;try{localStorage.removeItem('gx-me')}catch(e){}render()},
  accNew(){accForm('')},accEdit(el,v){accForm(v)},
