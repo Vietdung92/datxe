@@ -3,7 +3,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Huy Long Taxi">
 <meta name="description" content="Huy Long Taxi: đặt xe Ea Kar ⇄ Buôn Ma Thuột. Hotline 0915 79 4747.">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px;font-family:system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script>window.GX_VER='1797773184';window.GX_LABEL='20:26 20/12';window.GX_DB='https://datxe-demo-default-rtdb.asia-southeast1.firebasedatabase.app'</script>
+<script>window.GX_VER='1797773211';window.GX_LABEL='20:26 20/12';window.GX_DB='https://datxe-demo-default-rtdb.asia-southeast1.firebasedatabase.app'</script>
 </head><body>
 <title>Huy Long Taxi Demo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -863,7 +863,7 @@ function vLogin(){
   return `<div class="login"><div class="card login-card">
    <div class="login-top"><div class="logo-mark brand-img" style="width:56px;height:56px"><img src="icon-192.png" alt="Huy Long"></div><h2>Đăng nhập Huy Long Taxi</h2><p>Bản dùng thử · dữ liệu giả lập, dùng chung giữa mọi người</p></div>
    <div class="card-b stack">
-    <label class="f">Tên đăng nhập<input id="lg-u" class="inp" autocomplete="username" autocapitalize="none" placeholder="VD: taixe1"></label>
+    <label class="f">Tên đăng nhập<input id="lg-u" class="inp" oninput="const x=ACC[this.value.trim().toLowerCase()],p=document.getElementById('lg-p');p.inputMode=x&&x.role!=='quan-tri'?'numeric':'text';p.placeholder=x&&x.role!=='quan-tri'?'Mã PIN 4 số':'Mật khẩu'" autocomplete="username" autocapitalize="none" placeholder="VD: taixe1"></label>
     <label class="f">Mật khẩu / mã PIN<input id="lg-p" class="inp mono" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" placeholder="Mật khẩu"></label>
     <button class="btn primary lg block" data-a="login">Đăng nhập</button>
     <p class="small muted" style="margin:0">Chưa có tài khoản? Nhắn người gửi link để được cấp. Mỗi tài khoản vào đúng một vai trò: tổng đài, chủ hãng, tài xế hoặc khách hàng.</p>
@@ -881,7 +881,7 @@ function accPanel(){if(!ONLINE||!ME||ME.role!=='quan-tri')return '';
 function accForm(u){const a=u?ACC[u]:{pin:String(1000+Math.floor(Math.random()*9000)),role:'tai-xe',name:'',driver:'d1'};
   modal(`<div class="card-b stack"><h3>${u?'Sửa tài khoản':'Tạo tài khoản mới'}</h3>
    <label class="f">Tên đăng nhập (chữ thường, không dấu)<input id="ac-u" class="inp mono" value="${esc(u||'')}" ${u?'disabled':''} placeholder="VD: tuan.taixe"></label>
-   <label class="f">Mã PIN<input id="ac-p" class="inp mono" value="${esc(a.pin)}"></label>
+   <label class="f">Mật khẩu / PIN<input id="ac-p" class="inp mono" value="${esc(a.pin)}" autocapitalize="none" placeholder="Quản trị: mật khẩu ≥6 ký tự · vai trò khác: PIN 4 số"></label>
    <label class="f">Tên hiển thị<input id="ac-n" class="inp" value="${esc(a.name)}" placeholder="VD: Anh Tuấn"></label>
    <label class="f">Vai trò<select id="ac-r" class="inp" data-a="noop">${Object.entries(ROLE_NAME).map(([k,l])=>`<option value="${k}" ${a.role===k?'selected':''}>${l}</option>`).join('')}</select></label>
    <label class="f">Lái xe nào (chỉ cho vai trò Tài xế)<select id="ac-d" class="inp">${S.drivers.map(d=>{const c=S.cars.find(x=>x.driver===d.id);return `<option value="${d.id}" ${a.driver===d.id?'selected':''}>${c?c.plate+' · ':''}${esc(d.name)}</option>`}).join('')}</select></label>
@@ -896,7 +896,9 @@ const NETA={
  accNew(){accForm('')},accEdit(el,v){accForm(v)},
  accSave(el,v){const u=(v||$('#ac-u').value||'').trim().toLowerCase();if(!/^[a-z0-9_-]{3,20}$/.test(u)){toast('Tên đăng nhập 3–20 ký tự: chữ thường không dấu, số, gạch dưới.');return}
    if(!v&&ACC[u]){toast('Tên đăng nhập đã có.');return}const r=$('#ac-r').value;
-   const a={pin:$('#ac-p').value.trim()||'0000',role:r,name:$('#ac-n').value.trim()||u};if(r==='tai-xe')a.driver=$('#ac-d').value;if(r==='khach-hang')a.phone=ACC[u]?.phone||'0900 000 000';
+   const pin=$('#ac-p').value.trim();
+   if(r==='quan-tri'){if(pin.length<6){toast('Mật khẩu quản trị cần ít nhất 6 ký tự.');return}}else if(!/^\d{4}$/.test(pin)){toast('Tổng đài, chủ hãng, tài xế, khách dùng mã PIN đúng 4 số.');return}
+   const a={pin,role:r,name:$('#ac-n').value.trim()||u};if(r==='tai-xe')a.driver=$('#ac-d').value;if(r==='khach-hang')a.phone=ACC[u]?.phone||'0900 000 000';
    ACC[u]=a;api('accounts/'+u,'PUT',a).then(()=>toast('Đã lưu tài khoản '+u)).catch(()=>toast('Lưu lỗi, thử lại.'));modal('');render()},
  accDel(el,v){modal(`<div class="card-b stack"><h3>Xóa tài khoản ${esc(v)}?</h3><p class="muted small">Người đang dùng tài khoản này sẽ bị đăng xuất.</p><div class="row"><button class="btn danger" data-a="accDelOk" data-v="${esc(v)}">Xóa</button><button class="btn" data-a="closeModal">Hủy</button></div></div>`)},
  accDelOk(el,v){delete ACC[v];api('accounts/'+v,'DELETE').catch(()=>{});modal('');render();toast('Đã xóa '+v)},
