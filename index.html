@@ -3,7 +3,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Huy Long Taxi">
 <meta name="description" content="Huy Long Taxi: đặt xe Ea Kar ⇄ Buôn Ma Thuột. Hotline 0915 79 4747.">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px;font-family:system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
-<script>window.GX_VER='1797774064';window.GX_LABEL='20:41 20/12';window.GX_DB='https://datxe-demo-default-rtdb.asia-southeast1.firebasedatabase.app'</script>
+<script>window.GX_VER='1797774464';window.GX_LABEL='20:47 20/12';window.GX_DB='https://datxe-demo-default-rtdb.asia-southeast1.firebasedatabase.app'</script>
 </head><body>
 <title>Huy Long Taxi Demo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -429,6 +429,17 @@ body::before{background:var(--nav)}
 .gmap .leaflet-bar a{width:38px;height:38px;line-height:38px;font-size:20px;background:var(--surface);color:var(--fg);border-color:var(--line)}
 .gmap .leaflet-control-attribution{font-size:10px;background:rgba(255,255,255,.75)}
 .lci{background:none;border:0}
+.lmap.dk .leaflet-tile-pane{filter:invert(.92) hue-rotate(180deg) brightness(.95) contrast(.9)}
+.lpx{position:relative}.lpx-dot{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;background:#fff;border:3px solid var(--pc);box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.lpx.w{--pc:#dc2626}.lpx.a{--pc:#7c3aed}.lpx.w .lpx-dot{animation:pxp 1.6s infinite}
+@keyframes pxp{0%{box-shadow:0 0 0 0 rgba(220,38,38,.55)}70%{box-shadow:0 0 0 12px rgba(220,38,38,0)}100%{box-shadow:0 0 0 0 rgba(220,38,38,0)}}
+.lpx-tag{position:absolute;left:16px;top:-11px;white-space:nowrap;background:var(--pc);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:7px;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.lmap.vfar .lpx-tag{display:none}
+.lme{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 0 0 8px rgba(37,99,235,.25)}
+.lmap .leaflet-control-zoom a,.lctl button{width:40px!important;height:40px!important;line-height:40px!important;font-size:22px!important}
+.lctl{display:flex;flex-direction:column;background:#fff;border-radius:8px;box-shadow:0 1px 5px rgba(0,0,0,.4);overflow:hidden}
+.lctl button{border:0;background:#fff;color:#111;cursor:pointer;padding:0;border-bottom:1px solid #ddd}.lctl button:last-child{border-bottom:0}
+
 .lc{position:relative}
 .lc-dot{position:absolute;left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;background:var(--c);border:3px solid #fff;display:grid;place-items:center;color:#fff;box-shadow:0 3px 8px rgba(11,26,46,.35)}
 .lc-dot svg{width:15px;height:15px}
@@ -712,7 +723,7 @@ function mapBox(k,h){const o=mapOpts(k);const live=S.cars.filter(c=>c.status==='
    ${real?'<div class="lmap"></div>':`<svg ${o.pick?'data-a="pickMap"':''} role="img" aria-label="Bản đồ minh họa tuyến Quốc lộ 26 từ Buôn Ma Thuột đến Ea Kar" preserveAspectRatio="xMidYMid slice" viewBox="0 0 ${MW} ${MH}">${mapBg()}<g class="dyn">${mapDyn(o)}</g></svg>`}
    ${k!=='cust'?`<div class="gm-badge"><span class="live" style="color:inherit">Trực tiếp</span><b>${live}</b> xe đang chạy</div>`:o.pick?`<div class="gm-badge">${ICON.pin} Chạm bản đồ để ghim điểm đón</div>`:''}
    ${real?'':`<div class="gm-ctl"><button data-a="mapZoom" data-v="${k}:1" aria-label="Phóng to">+</button><button data-a="mapZoom" data-v="${k}:-1" aria-label="Thu nhỏ">−</button><button data-a="mapZoom" data-v="${k}:0" aria-label="Về giữa" style="font-size:15px">⌖</button></div>`}
-   ${k!=='cust'?`<div class="gm-leg"><span><i style="background:var(--accent)"></i>Còn ghế</span><span><i style="background:#64748b"></i>Hết ghế</span><span><i style="background:var(--info)"></i>Chờ ở bến</span><span><i style="background:var(--bad)"></i>Điểm đón</span></div>`:''}
+   ${k!=='cust'?`<div class="gm-leg"><span><i style="background:var(--accent)"></i>Còn ghế</span><span><i style="background:#64748b"></i>Hết ghế</span><span><i style="background:var(--info)"></i>Chờ ở bến</span><span><i style="background:#dc2626"></i>Khách chờ gán</span><span><i style="background:#7c3aed"></i>Khách đã gán</span></div>`:''}
    ${real?'':'<div class="gm-hint">Kéo để xem</div>'}
   </div>`}
 function applyView(el){const k=el.dataset.map;const svg=el.querySelector('svg');if(!svg)return;const cw=el.clientWidth,ch=el.clientHeight;if(!cw||!ch)return;
@@ -766,6 +777,8 @@ function carIcon(c,compact){const f=free(c);const col=c.status!=='Đang chạy'?
   const html=`<div class="lc ${up?'up':'dn'} ${fl?'fl':''}" style="--c:${col}"><div class="lc-card"><b>${up?'◀':'▶'} ${c.plate.slice(4)}</b>${compact?`<small>${esc(drv(c.driver).name)}</small>`:`<span class="lc-seats ${n>8?'many':''}">${seats}</span>`}</div><div class="lc-dot">${ICON.car}</div></div>`;
   return L.divIcon({className:'lci',html,iconSize:[0,0]})}
 const pinIcon=(col)=>L.divIcon({className:'lci',html:`<div class="lpin" style="--c:${col}"></div>`,iconSize:[0,0]});
+function paxIcon(o,wait){const n=(o.name||'Khách').split(' ').pop();const k=o.kind==='hang';
+  return L.divIcon({className:'lci',html:`<div class="lpx ${wait?'w':'a'}"><div class="lpx-dot">${k?'📦':'👤'}</div><div class="lpx-tag"><b>${esc(o.time||'')}</b> ${esc(n)}${k?'':` · ${o.seats||1}gh`}</div></div>`,iconSize:[0,0]})}
 const flagIcon=()=>L.divIcon({className:'lci',html:'<div class="lflag"></div>',iconSize:[0,0]});
 function curve(a,b,lift){const m=[(a[0]+b[0])/2+lift,(a[1]+b[1])/2];const out=[];for(let i=0;i<=24;i++){const t=i/24,u=1-t;out.push([u*u*a[0]+2*u*t*m[0]+t*t*b[0],u*u*a[1]+2*u*t*m[1]+t*t*b[1]])}return out}
 function realInit(el){const k=el.dataset.map;const box=el.querySelector('.lmap');if(!box)return;loadRoute();
@@ -774,8 +787,20 @@ function realInit(el){const k=el.dataset.map;const box=el.querySelector('.lmap')
   const dark=matchMedia('(prefers-color-scheme: dark)').matches;
   const map=L.map(box,{zoomControl:false,attributionControl:true,tap:true,scrollWheelZoom:true,touchZoom:true,dragging:!L.Browser.mobile||k!=='cust'?true:true});
   map.attributionControl.setPrefix('Leaflet');L.control.zoom({position:'topright',zoomInTitle:'Phóng to',zoomOutTitle:'Thu nhỏ'}).addTo(map);
-  let errs=0;const tl=L.tileLayer(`https://{s}.basemaps.cartocdn.com/rastertiles/${dark?'dark_all':'voyager'}/{z}/{x}/{y}{r}.png`,{subdomains:'abcd',maxZoom:19,attribution:'© OpenStreetMap · © CARTO'}).addTo(map);
-  tl.on('tileerror',()=>{if(++errs===6&&!M.osm){M.osm=true;map.removeLayer(tl);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map)}});
+  /* Nền bản đồ: OpenStreetMap (miễn phí, không cần khóa). CARTO đã đòi API key nên bỏ. Lỗi nhiều thì chuyển sang Esri. */
+  let errs=0,alt=false;const tl=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  tl.on('tileerror',()=>{if(++errs===6&&!alt){alt=true;map.removeLayer(tl);L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'© Esri · © OpenStreetMap'}).addTo(map)}});
+  box.classList.toggle('dk',dark);
+  const Ctl=L.Control.extend({onAdd(){const d=L.DomUtil.create('div','lctl');
+    d.innerHTML='<button data-k="all" title="Xem toàn tuyến">⤢</button><button data-k="me" title="Vị trí của tôi">◎</button>';
+    L.DomEvent.disableClickPropagation(d);
+    d.querySelector('[data-k=all]').onclick=()=>map.fitBounds(L.latLngBounds(RROUTE.pts),{padding:[30,30]});
+    d.querySelector('[data-k=me]').onclick=()=>{if(!navigator.geolocation){toast('Máy không hỗ trợ định vị');return}
+      navigator.geolocation.getCurrentPosition(p=>{const ll=[p.coords.latitude,p.coords.longitude];if(M.me)M.me.remove();
+        M.me=L.marker(ll,{icon:L.divIcon({className:'lci',html:'<div class="lme"></div>',iconSize:[0,0]}),pane:'top'}).addTo(map);map.setView(ll,15)},
+        ()=>toast('Chưa cho phép định vị. Bật quyền vị trí cho trình duyệt.'),{enableHighAccuracy:true,timeout:10000})};
+    return d}});
+  new Ctl({position:'topright'}).addTo(map);
   map.createPane('top').style.zIndex=660;const M={map,box,key:k,stat:L.layerGroup().addTo(map),dyn:L.layerGroup().addTo(map)};LM[k]=M;
   M.drawStatic=()=>{M.stat.clearLayers();const line=RROUTE.pts;
     L.polyline(line,{color:dark?'#7a4f05':'#cf8a0a',weight:11,opacity:.9,interactive:false}).addTo(M.stat);
@@ -801,6 +826,10 @@ function realDyn(M){if(!M||!RROUTE)return;const o=mapOpts(M.key);M.dyn.clearLaye
     L.marker(rll(a),{icon:pinIcon('#dc2626'),pane:'top',interactive:false,zIndexOffset:900}).addTo(M.dyn);
     L.marker(rll(b),{icon:flagIcon(),pane:'top',interactive:false}).addTo(M.dyn)}}
   if(pickPin)L.marker(rll(PT(pickPin)),{icon:pinIcon('#ea580c'),pane:'top',interactive:false,zIndexOffset:900}).addTo(M.dyn);
+  if(M.key==='disp'||M.key==='owner'){/* Định vị khách: mọi khách chờ gán / đã gán chưa đón */
+    S.orders.filter(x=>(x.status==='Chờ gán'||x.status==='Đã gán')&&x.id!==sel).forEach(x=>{const w=x.status==='Chờ gán';
+      const mk=L.marker(rll(PT(x.pickup)),{icon:paxIcon(x,w),pane:'top',zIndexOffset:w?800:600}).addTo(M.dyn);
+      if(M.key==='disp')mk.on('click',()=>{S.sel=x.id;render()})})}
   const cars=noCars?[]:custCar?[custCar]:S.cars.filter(c=>c.status!=='Nghỉ');
   cars.forEach(c=>L.marker(rll(c.pos),{icon:carIcon(c,compact),pane:'top',interactive:false,zIndexOffset:c.dir==='EK-BMT'?500:400}).addTo(M.dyn));
 }
